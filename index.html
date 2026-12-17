@@ -119,10 +119,7 @@ var TYPES={
 };
 var STORE_KEY='axpoc_map_v1';
 var CENTER=[38.8339,-104.8214];
-var FEEDS=[
-  'https://maps.codot.gov/api/roadconditions',
-  'https://www.cotrip.org/api/events'
-];
+var FEEDS=['https://api-511x-co.carsprogram.org/events/map-features?eventClassifications=roadReports%2CroadClosures'];
 var store=load();
 function load(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||{reports:[],cleared:{}};}catch(e){return{reports:[],cleared:{}};}}
 function save(){localStorage.setItem(STORE_KEY,JSON.stringify(store));}
@@ -247,23 +244,36 @@ function syncFeed(){
       feedNote=feedItems.length?'':' &middot; feed answered, no events nearby'; refresh();
     }).catch(function(){attempts++;});
   });
-  setTimeout(function(){ if(!got){feedNote=' &middot; feed unreachable from the browser (Velo proxy next)'; refresh();} },6000);
+  setTimeout(function(){ if(!got){feedNote=' &middot; feed unreachable from the browser '; refresh();} },6000);
 }
 function parse(j){
   var out=[];
-  function push(lat,lng,props){
+  var feats=[];
+  if(j&&Array.isArray(j.features))feats=j.features;
+  else if(Array.isArray(j))feats=j;
+  function mid(c){ while(Array.isArray(c)&&Array.isArray(c[0]))c=c[Math.floor(c.length/2)]; return c; }
+  function classify(title,desc){
+    var s=((title||'')+' '+(desc||'')).toLowerCase();
+    if(s.indexOf('crash')>-1||s.indexOf('collision')>-1||s.indexOf('accident')>-1)return'accident';
+    if(s.indexOf('police')>-1)return'police';
+    if(s.indexOf('disabled')>-1||s.indexOf('stalled')>-1||s.indexOf('abandoned')>-1)return'disabled_vehicle';
+    if(s.indexOf('closure')>-1||s.indexOf('lane closed')>-1||s.indexOf('lanes closed')>-1||s.indexOf('road closed')>-1||s.indexOf('lane blocked')>-1||s.indexOf('shoulder closed')>-1)return'lane_closure';
+    if(s.indexOf('object')>-1||s.indexOf('debris')>-1||s.indexOf('animal')>-1||s.indexOf('spill')>-1||s.indexOf('obstruction')>-1)return'road_object';
+    return'hazard';
+  }
+  function push(lat,lng,p){
     if(lat==null||lng==null)return;
     if(lat<36.9||lat>41.1||lng<-109.1||lng>-102) return;
-    var p=props||{};
-    var id='511_'+(p.id||p.ID||p.OBJECTID||p.GlobalID||Math.abs(Math.round(lat*1e4))+'x'+Math.round(lng*1e4));
+    p=p||{};
+    var id='511_'+(p.id||Math.abs(Math.round(lat*1e4))+'x'+Math.round(lng*1e4));
     if(store.cleared[id])return;
-    var title=p.title||p.EventTitle||p.roadName||p.RoadName||p.EVENT_TITLE||'CDOT event';
-    var desc=p.description||p.Description||p.eventDescription||p.message||'';
-    out.push({id:id,type:'lane_closure',lat:lat,lng:lng,note:(title+' \u2014 '+desc).slice(0,160),
-      ts:Date.now(),status:'active',feed:true});
+    var note=p.tooltip||p.title||'CDOT event';
+    var desc=String(p.description||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    var ts=(p.startTime&&p.startTime.time)||(p.updated)||Date.now();
+    out.push({id:id,type:classify(note,desc),lat:lat,lng:lng,note:(note+' \u2014 '+desc).slice(0,160),
+      ts:ts,status:'active',feed:true});
   }
-  if(j&&j.type==='FeatureCollection'&&j.features){ j.features.forEach(function(ft){ if(ft.geometry){ push(ft.geometry.coordinates[1],ft.geometry.coordinates[0],ft.properties||{});} }); }
-  else if(j&&Array.isArray(j)){ j.forEach(function(e){push(e.latitude||e.lat,e.longitude||e.lng||e.lon,e);}); }
+  feats.forEach(function(ft){ if(!ft||!ft.geometry)return; var c=ft.geometry.coordinates; var pt=ft.geometry.type==='Point'?c:mid(c); if(pt&&pt.length>=2)push(pt[1],pt[0],ft.properties||{}); });
   return out;
 }
 setInterval(function(){ if(feedOn) syncFeed(); },300000);
