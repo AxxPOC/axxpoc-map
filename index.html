@@ -691,7 +691,7 @@ loadComm();
 (function(){
   var P=new URLSearchParams(location.search);
   if(P.get('embed')!=='dispatcher')return;
-  try{var sb=document.getElementById('sidebar');if(sb)sb.style.display='none';}catch(e){}
+  try{var sb=document.getElementById('sidebar');if(sb)sb.style.display='none';}catch(e){}try{var st=document.createElement('style');st.textContent='#sidebar{display:none !important}#mapdiv{height:100vh !important;margin-top:0 !important}';document.head.appendChild(st);}catch(e){}setTimeout(function(){try{gm.invalidateSize()}catch(e){}},300);
   var TOK=null,timer=null,gm=window.__axxmap;if(!gm)return;var grp=L.layerGroup().addTo(gm);
   var COL={available:'#9adb0a',enroute:'#4aa3ff',onscene:'#ffb020',unavailable:'#8a93a6',offduty:'#566072'};
   function draw(us){
