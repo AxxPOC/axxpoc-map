@@ -686,5 +686,31 @@ loadComm();
 })();
 
 </script>
+<script>
+/* CAD dispatcher embed: live unit overlay. The CAD screen (cad.axxpoc.com) posts the CAD token to this iframe. */
+(function(){
+  var P=new URLSearchParams(location.search);
+  if(P.get('embed')!=='dispatcher')return;
+  var TOK=null,timer=null,grp=L.layerGroup().addTo(map);
+  var COL={available:'#9adb0a',enroute:'#4aa3ff',onscene:'#ffb020',unavailable:'#8a93a6',offduty:'#566072'};
+  function draw(us){
+    grp.clearLayers();
+    (us||[]).forEach(function(u){
+      if(u.lat==null||u.lng==null)return;
+      var col=COL[u.st]||'#8a93a6';
+      var ic=L.divIcon({className:'',html:'<div style="display:flex;align-items:center;gap:6px;background:rgba(14,17,22,.9);border:1px solid '+col+';border-radius:14px;padding:2px 9px 2px 5px;box-shadow:0 2px 9px rgba(0,0,0,.55);white-space:nowrap"><span style="width:9px;height:9px;border-radius:50%;background:'+col+';display:inline-block;box-shadow:0 0 7px '+col+'"></span><span style="color:#e8eef5;font:600 11px system-ui">'+(u.name||u.id)+'</span></div>',iconSize:null});
+      L.marker([u.lat,u.lng],{icon:ic,zIndexOffset:900}).bindPopup('<b>'+u.name+'</b><br>'+u.st).addTo(grp);
+    });
+  }
+  function poll(){
+    if(!TOK)return;
+    fetch('https://axx-express-pay.jacobuslucasbrandt.workers.dev/api/cad/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOK})}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok)draw(j.state&&j.state.units);}).catch(function(){});
+  }
+  window.addEventListener('message',function(e){
+    var d=e.data||{};
+    if(d.axxcad==='token'&&d.token){TOK=d.token;poll();if(timer)clearInterval(timer);timer=setInterval(poll,10000);}
+  });
+})();
+</script>
 </body>
 </html>
