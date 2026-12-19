@@ -6,6 +6,11 @@
 <title>pxth</title>
 <link rel="icon" type="image/png" href="pxth-logo.png"/>
 <link rel="apple-touch-icon" href="pxth-logo.png"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="pxth"/>
+<meta name="theme-color" content="#0b0f14"/>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
 <style>
 html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-ui,Roboto,sans-serif;color:#e8edf2}
@@ -32,6 +37,14 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   background:transparent;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.5);
   display:flex;align-items:center;justify-content:center;line-height:1}
 #fab img{width:100%;height:100%;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
+#dlm{position:fixed;inset:0;z-index:60;display:none;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center}
+#dlm .dcard{width:100%;max-width:520px;background:#1c2126;border-radius:16px 16px 0 0;padding:18px 20px 22px;color:#e8edf2}
+#dlm h3{margin:0 0 4px}
+#dlm .dsub{margin:0 0 10px;color:#9aa7b1;font-size:13px}
+#dlm .dlab{margin:10px 0 4px;color:#b6ff2e;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+#dlm ol{margin:0;padding-left:20px;font-size:14px;line-height:1.55}
+#dlm li{margin:3px 0}
+#dlm button{margin-top:14px;width:100%;background:#b6ff2e;color:#171b1f;border:0;border-radius:10px;padding:12px;font-weight:800;font-size:15px;cursor:pointer}
 #sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;display:none;background:#1c2126;border-top:1px solid #333a41;
   border-radius:16px 16px 0 0;padding:14px 14px 18px;box-shadow:0 -8px 30px rgba(0,0,0,.55)}
 #sheet h3{margin:0 0 10px;font-size:13.5px;color:#c3ccbd;font-weight:700}
@@ -121,7 +134,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div class="ditem" id="miTrip"><span class="ic">&#128506;</span>Plan a trip</div>
     <div id="tripList"></div>
   </div>
-  <div id="dftr"><div class="ditem" id="miSet"><span class="ic">&#9881;</span>Settings</div></div>
+  <div id="dftr"><div class="ditem" id="miDl"><span class="ic">&#10515;</span>Download app</div><div class="ditem" id="miSet"><span class="ic">&#9881;</span>Settings</div></div>
 </div>
 <div class="sheet2" id="tsheet">
   <h3>Plan a trip</h3>
@@ -245,6 +258,10 @@ function routeTo(it){
 }
 /* report */
 function driverMarker(lng,lat){var el=document.createElement('div');el.style.cssText='width:46px;height:46px;background:url(pxth-waypoint.png) center/contain no-repeat;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));';return new maplibregl.Marker({element:el}).setLngLat([lng,lat]);}
+var miDl=document.getElementById('miDl'),dlm=document.getElementById('dlm'),dlx=document.getElementById('dlx');
+miDl.onclick=function(){dlm.style.display='flex';};
+dlx.onclick=function(){dlm.style.display='none';};
+dlm.addEventListener('click',function(e){if(e.target===dlm)dlm.style.display='none';});
 var fab=document.getElementById('fab'),sheet=document.getElementById('sheet'),picked=null;
 var tg=document.getElementById('tgrid');
 Object.keys(TYPES).forEach(function(t){
@@ -330,5 +347,24 @@ var toastT=null;
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
   clearTimeout(toastT);toastT=setTimeout(function(){t.style.display='none';},2600);}
 </script>
+<div id="dlm">
+  <div class="dcard">
+    <h3>Get the pxth app</h3>
+    <p class="dsub">Install it as a real app on your home screen.</p>
+    <p class="dlab">iPhone (Safari)</p>
+    <ol>
+      <li>Open <b>map.axxpoc.com/waze.html</b> in <b>Safari</b> (not Chrome or another browser).</li>
+      <li>Tap the <b>Share</b> button, the square with the arrow pointing up, at the bottom of the screen.</li>
+      <li>Scroll down the list and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b> in the top right. pxth shows up with the app logo and opens fullscreen.</li>
+    </ol>
+    <p class="dlab">Android (Chrome)</p>
+    <ol>
+      <li>Open this page in Chrome.</li>
+      <li>Tap the three-dot menu and choose <b>Add to Home screen</b>, then <b>Install</b>.</li>
+    </ol>
+    <button id="dlx" title="Close">Done</button>
+  </div>
+</div>
 </body>
 </html>
