@@ -168,7 +168,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.15 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.16 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -222,6 +222,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   <div id="cvStat" style="font-size:11.5px;color:#7d8878;margin-top:6px">Pick a phrase, then record it in your own voice</div>
   </div></div>
   <div class="srow2" style="margin-top:10px"><button id="sclose">Done</button></div>
+  <div class="srow2" style="margin-top:8px"><button class="des" id="reloadApp">&#10227; Reload app</button></div>
 <div class="sheet2" id="asheet">
   <h3 id="asT">Sign in</h3>
   <input class="inp" id="aEmail" type="email" placeholder="Email" autocomplete="email"/>
@@ -292,6 +293,17 @@ function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(d-b)*r,y=(c-a)*r,h=Math.s
 function loadLs(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
 function saveLs(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var store=loadLs('axpoc_map_v1',{reports:[],cleared:{}}), auth=loadLs('axpoc_map_auth',null), comm={blips:[]};
+var cmpGpsAt=0,devHeading=null;
+/* auto-update: reload once when a newer build is live */
+(function(){try{
+  var mine=(document.getElementById('chip').textContent.match(/preview v([0-9.]+)/)||[])[1];
+  if(!mine)return;
+  var k='pxth_upd_'+mine;
+  fetch('index.html?upd='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/preview v([0-9.]+)/);
+    if(m&&m[1]!==mine&&!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.reload();}
+  }).catch(function(){});
+}catch(e){}})();
 var proto=new pmtiles.Protocol({metadata:true});
 maplibregl.addProtocol('pmtiles',proto.tile);
 var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:2,maxZoom:16.5,attributionControl:false});
@@ -330,7 +342,7 @@ function updLocMarker(pos){
       if(dt>0){var dLat=(lat-locPrev.lat)*Math.PI/180,dLon=(lng-locPrev.lng)*Math.PI/180*Math.cos(lat*Math.PI/180);
         var b=Math.atan2(dLon,dLat)*180/Math.PI;hd=(b+360)%360;}}
     locPrev={lat:lat,lng:lng,t:pos.timestamp};
-    if(hd!=null&&!isNaN(hd)){var r=locMk.getElement().querySelector('.locRot');if(r)r.style.transform='rotate('+hd+'deg)';updCompass(hd);}
+    if(hd!=null&&!isNaN(hd)){var r=locMk.getElement().querySelector('.locRot');if(r)r.style.transform='rotate('+hd+'deg)';cmpGpsAt=Date.now();updCompass(hd);}
     else if(!nav.on&&!cmpOn())cmpHide();
   }catch(e){}
 }
@@ -565,11 +577,23 @@ function addMarker(r){
     },50);
   });
 }
-/* community blips read (read-only) */
-fetch(API+'/api/map/blips').then(function(r){return r.json();}).then(function(j){
-  if(j&&Array.isArray(j.blips)){comm.blips=j.blips;renderBlips();}
-}).catch(function(){});
+/* community blips read (live: polled, new reports appear without reopening) */
+var blipSig='';
+function refreshBlips(){
+  fetch(API+'/api/map/blips').then(function(r){return r.json();}).then(function(j){
+    if(j&&Array.isArray(j.blips)){
+      var sig=JSON.stringify(j.blips);
+      if(sig===blipSig)return;blipSig=sig;
+      comm.blips=j.blips;
+      var live={};
+      comm.blips.forEach(function(b){if(store.cleared[b.id])return;live[b.id]=1;if(!markersById[b.id])addMarker(Object.assign({local:false},b));});
+      Object.keys(markersById).forEach(function(id){if(!live[id]&&store.reports.every(function(r){return String(r.id)!==String(id);})){try{markersById[id].remove();}catch(e){}delete markersById[id];}});
+    }
+  }).catch(function(){});
+}
+refreshBlips();
 map.on('load',renderBlips);
+setInterval(refreshBlips,10000);
 
 /* driver approach: ask if a nearby report is still there */
 var markersById={};
@@ -686,7 +710,7 @@ function startNav(){
     if(mph!=null)document.getElementById('spdv').textContent=Math.max(0,Math.min(99,Math.round(mph)));
     spd.lastLat=p.coords.latitude;spd.lastLng=p.coords.longitude;
     if(spd.j)updLimit(p.coords.latitude,p.coords.longitude);
-    if(nav.on){navTick(p.coords.latitude,p.coords.longitude,p.coords.heading,p.coords.speed);if(p.coords.heading!=null&&!isNaN(p.coords.heading))updCompass(p.coords.heading);}
+    if(nav.on){navTick(p.coords.latitude,p.coords.longitude,p.coords.heading,p.coords.speed);if(p.coords.heading!=null&&!isNaN(p.coords.heading)){cmpGpsAt=Date.now();updCompass(p.coords.heading);}}
     else if(navSteps&&navSteps.length)announceTurns(p.coords.latitude,p.coords.longitude);
     updStreet(p.coords.latitude,p.coords.longitude);
   },function(){},{enableHighAccuracy:true,maximumAge:1000,timeout:8000});
@@ -809,6 +833,7 @@ document.getElementById('miFav').onclick=function(){
 var labelsOn=true,reportsOn=true;
 document.getElementById('miSet').onclick=function(){drawer.classList.remove('open');scrim.style.display='none';ssheet.style.display='block';};
 document.getElementById('sclose').onclick=function(){ssheet.style.display='none';};
+document.getElementById('reloadApp').onclick=function(){location.reload();};
 document.getElementById('setLabels').onclick=function(){
   labelsOn=!labelsOn;this.classList.toggle('on',labelsOn);
   var L=map.getStyle().layers||[];
@@ -854,6 +879,30 @@ buildCompassDial();
 var scEl=document.getElementById('setCompass');
 scEl.classList.toggle('on',cmpOn());
 scEl.onclick=function(){store.loc.compass=cmpOn()?false:true;saveLs('axpoc_map_v1',store);this.classList.toggle('on',cmpOn());if(!cmpOn())cmpHide();};
+/* device compass: keeps the facing direction live even when standing still */
+function devOrient(e){
+  try{
+    var h=null;
+    if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;
+    else if(e.absolute&&e.alpha!=null&&!isNaN(e.alpha))h=(360-e.alpha)%360;
+    if(h!=null){devHeading=h;if(Date.now()-cmpGpsAt>3000)updCompass(h);}
+  }catch(e){}
+}
+function startDevCompass(){
+  try{
+    if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){
+      DeviceOrientationEvent.requestPermission().then(function(res){if(res==='granted')window.addEventListener('deviceorientation',devOrient,true);}).catch(function(){});
+    }else if(window.DeviceOrientationEvent){
+      window.addEventListener('deviceorientationabsolute',devOrient,true);
+      window.addEventListener('deviceorientation',devOrient,true);
+    }
+  }catch(e){}
+}
+if(!window.DeviceOrientationEvent||!DeviceOrientationEvent.requestPermission)startDevCompass();
+var cmpAsked=false;
+function cmpAsk(){if(cmpAsked)return;cmpAsked=true;startDevCompass();}
+document.addEventListener('touchend',cmpAsk,{once:true,passive:true});
+document.addEventListener('click',cmpAsk,{once:true,passive:true});
 
 /* ===== current street box ===== */
 var strName='',strBusy=false,strAt=0,strLat=null,strLng=null;
@@ -1115,7 +1164,7 @@ if(navigator.geolocation){navigator.geolocation.watchPosition(function(p){
   spd.lastLat=p.coords.latitude;spd.lastLng=p.coords.longitude;
   try{updLocMarker({coords:p.coords,timestamp:p.timestamp});}catch(e){}
   if(!bgCentered){bgCentered=true;try{map.easeTo({center:[p.coords.longitude,p.coords.latitude],duration:900});}catch(e){}}
-  if(p.coords.heading!=null&&!isNaN(p.coords.heading))updCompass(p.coords.heading);
+  if(p.coords.heading!=null&&!isNaN(p.coords.heading)){cmpGpsAt=Date.now();updCompass(p.coords.heading);}
   updLimit(spd.lastLat,spd.lastLng);
   updStreet(spd.lastLat,spd.lastLng);
 },function(){},{enableHighAccuracy:true,maximumAge:2000,timeout:15000});}
