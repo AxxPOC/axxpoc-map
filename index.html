@@ -173,7 +173,7 @@ button{font-family:inherit}
     <div id="actions2" style="padding:10px;border-top:1px solid var(--line)">
       <button id="wpBtn" style="width:100%;background:var(--panel2);color:var(--txt2);border:1px solid var(--line);border-radius:10px;padding:11px;font-weight:700;font-size:12.5px;cursor:pointer">+ Save a place</button>
     </div>
-    <div id="foot">AxxPOC Live Map v1.2 &middot; sign in to sync &middot; community reports</div>
+    <div id="foot">AxxPOC Live Map v1.3 &middot; sign in to sync &middot; community reports</div>
   </div>
   <div id="mapdiv"><div id="crosshair"></div>
     <div id="navbar"><div class="n1" id="navMsg"></div><div class="n2" id="navSub"></div><div class="nbtns" id="navBtns"></div></div>
@@ -690,6 +690,7 @@ loadComm();
 (function(){
   var P=new URLSearchParams(location.search);
   if(P.get('embed')!=='dispatcher')return;
+  try{var sb=document.getElementById('sidebar');if(sb)sb.style.display='none';}catch(e){}
   var TOK=null,timer=null,grp=L.layerGroup().addTo(map);
   var COL={available:'#9adb0a',enroute:'#4aa3ff',onscene:'#ffb020',unavailable:'#8a93a6',offduty:'#566072'};
   function draw(us){
