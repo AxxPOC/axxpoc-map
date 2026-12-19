@@ -107,6 +107,10 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .sw2.on{background:#4f8a1e}
 .sw2:after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 .sw2.on:after{left:22px}
+#spdw{position:absolute;left:14px;bottom:24px;z-index:10;display:none;align-items:center;gap:10px}
+.spd-sign{width:46px;height:56px;background:#fff;border:3px solid #15181d;border-radius:9px;color:#111;display:flex;align-items:center;justify-content:center;font:800 22px/1 'Open Sans',sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.spd-cur{color:#fff;font:800 30px/1 'Open Sans',sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.spd-cur small{display:block;font:600 9px/1 'Open Sans',sans-serif;color:#9aa7a0;letter-spacing:1px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -120,7 +124,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> — preview v0.3 · own tiles · search · routing · reports</div>
+<div id="chip"><b>PXTH</b> — preview v0.4 · own tiles · search · routing · reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -151,6 +155,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   <div class="setrow">Show reports<div class="sw2 on" id="setReports"></div></div>
   <div class="srow2" style="margin-top:10px"><button id="sclose">Done</button></div>
 </div>
+<div id="spdw"><div class="spd-sign" id="spdl">&ndash;</div><div class="spd-cur"><span id="spdv">0</span><small>mph</small></div></div>
 <div id="toast"></div>
 <div id="dlm">
   <div class="dcard">
@@ -325,6 +330,7 @@ function clearRoute(){
   if(routeLine){try{map.removeLayer('route')}catch(e){};if(map.getSource('route'))map.removeSource('route');routeLine=null;}
   if(destPin){destPin.remove();destPin=null;}
   document.getElementById('routechip').style.display='none';
+  stopNav();
 }
 function routeTo(it){
   clearRoute();
@@ -341,7 +347,7 @@ function routeTo(it){
       var b=[[slng,slat],[lng,lat]];map.fitBounds(b,{padding:80,maxZoom:14});
       var rc=document.getElementById('routechip');
       rc.textContent=mi.toFixed(1)+' mi · about '+min+' min'+(slat==null?' (start: map center)':'');
-      rc.style.display='block';rc.onclick=clearRoute;
+      rc.style.display='block';rc.onclick=clearRoute;startNav();
     }).catch(function(){toast('Routing failed, try again');});
   };
   if(navigator.geolocation){
@@ -349,6 +355,33 @@ function routeTo(it){
       function(){go(map.getCenter().lat,map.getCenter().lng);},{timeout:6000});
   } else go(map.getCenter().lat,map.getCenter().lng);
 }
+/* speed */
+var spd={on:false,watch:null,j:null,grid:null,prev:null,lastLat:null,lastLng:null,limit:null,demo:/[?&]spddemo/.test(location.search)};
+function startNav(){
+  spd.on=true;document.getElementById('spdw').style.display='flex';
+  if(!spd.j){fetch('speedlimits.json').then(function(r){return r.json();}).then(function(j){spd.j=j;buildSpdGrid();if(spd.demo)demoSpd();else updLimit(spd.lastLat,spd.lastLng);}).catch(function(){});}
+  if(spd.demo||spd.watch)return;
+  spd.watch=navigator.geolocation.watchPosition(function(p){
+    var mph=null;
+    if(p.coords.speed!=null&&!isNaN(p.coords.speed))mph=p.coords.speed*2.23694;
+    else if(spd.prev){var dt=(p.timestamp-spd.prev.t)/1000;if(dt>0.5){var R=6371000,dLat=(p.coords.latitude-spd.prev.lat)*Math.PI/180,dLon=(p.coords.longitude-spd.prev.lng)*Math.PI/180*Math.cos(p.coords.latitude*Math.PI/180);mph=Math.sqrt(dLat*dLat+dLon*dLon)*R/dt*2.23694;}}
+    spd.prev={lat:p.coords.latitude,lng:p.coords.longitude,t:p.timestamp};
+    if(mph!=null)document.getElementById('spdv').textContent=Math.max(0,Math.min(99,Math.round(mph)));
+    spd.lastLat=p.coords.latitude;spd.lastLng=p.coords.longitude;
+    if(spd.j)updLimit(p.coords.latitude,p.coords.longitude);
+  },function(){},{enableHighAccuracy:true,maximumAge:1000,timeout:8000});
+}
+function stopNav(){spd.on=false;document.getElementById('spdw').style.display='none';if(spd.watch){navigator.geolocation.clearWatch(spd.watch);spd.watch=null;}spd.prev=null;}
+function buildSpdGrid(){var g={};spd.j.features.forEach(function(f,i){var cs=f.geometry.coordinates;for(var k=0;k<cs.length-1;k++){var cx=Math.floor((cs[k][0]+cs[k+1][0])/2/0.004),cy=Math.floor((cs[k][1]+cs[k+1][1])/2/0.004),key=cx+','+cy;(g[key]=g[key]||[]).push(i);}});spd.grid=g;}
+function updLimit(lat,lng){if(!spd.grid||lat==null)return;var seen={},best=null,bd=35;
+ for(var dx=-3;dx<=3;dx++)for(var dy=-3;dy<=3;dy++){var key=(Math.floor(lng/0.004)+dx)+','+(Math.floor(lat/0.004)+dy),arr=spd.grid[key];if(!arr)continue;for(var i=0;i<arr.length;i++){if(seen[arr[i]])continue;seen[arr[i]]=1;var d=distToPath(lat,lng,spd.j.features[arr[i]].geometry.coordinates);if(d<bd){bd=d;best=spd.j.features[arr[i]].properties.v;}}}
+ if(best!=null){spd.limit=best;document.getElementById('spdl').textContent=best;}}
+function distToPath(lat,lng,cs){var bd=1e9;for(var k=0;k<cs.length-1;k++){var d=distSeg(lat,lng,cs[k][1],cs[k][0],cs[k+1][1],cs[k+1][0]);if(d<bd)bd=d;}return bd;}
+function distSeg(plat,plng,alat,alng,blat,blng){var c=Math.cos((alat+blat)/2*Math.PI/180)*111320,mx=111320,px=plng*c,py=plat*mx,ax=alng*c,ay=alat*mx,bx=blng*c,by=blat*mx,dx=bx-ax,dy=by-ay,t=(dx||dy)?((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy):0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
+function demoSpd(){var f=null;for(var i=0;i<spd.j.features.length;i++){if(spd.j.features[i].properties.v>=40){f=spd.j.features[i];break;}}
+ if(!f)return;var cs=f.geometry.coordinates,m=cs[Math.floor(cs.length/2)];
+ updLimit(m[1],m[0]);var v=42;document.getElementById('spdv').textContent=v;
+ setInterval(function(){v+=(Math.random()*4-2)|0;if(v<28)v=28;if(v>58)v=58;document.getElementById('spdv').textContent=v;},2000);}
 /* report */
 function driverMarker(lng,lat){var el=document.createElement('div');el.style.cssText='width:46px;height:46px;background:url(pxth-waypoint.png) center/contain no-repeat;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));';return new maplibregl.Marker({element:el}).setLngLat([lng,lat]);}
 var miDl=document.getElementById('miDl'),dlm=document.getElementById('dlm'),dlx=document.getElementById('dlx');
