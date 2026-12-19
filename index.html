@@ -73,9 +73,10 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   box-shadow:6px 0 24px rgba(0,0,0,.5)}
 #drawer.open{transform:translateX(0)}
 #map .maplibregl-ctrl-attrib{display:none!important}
+#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:has(button.maplibregl-ctrl-geolocate){width:35px!important;height:35px;border-radius:12px;margin-bottom:12px!important;background:#1c2126!important;border:none!important;box-shadow:none!important;overflow:hidden}
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-geolocate{background:transparent!important;border:none!important;box-shadow:none!important;width:35px;height:35px;padding:0;margin-bottom:12px!important;border-radius:12px}
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background:url(pxth-locate.png) center/contain no-repeat!important;width:100%!important;height:100%!important;background-color:transparent!important}
-#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{background:url(pxth-zoom.png) center/100% 100% no-repeat!important;border:none!important;box-shadow:none!important;width:35px!important;border-radius:15px;overflow:hidden}
+#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:has(button.maplibregl-ctrl-zoom-in){background:url(pxth-zoom.png) center/100% 100% no-repeat!important;border:none!important;box-shadow:none!important;width:35px!important;border-radius:15px;overflow:hidden}
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button{background:none!important;border:none!important;box-shadow:none;width:35px}
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button:before,#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button:after{content:none!important}
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin-bottom:12px}
@@ -165,7 +166,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.12 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.13 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
