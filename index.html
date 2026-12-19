@@ -97,6 +97,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .ditem:hover{background:#23282e}
 .ditem .ic{width:22px;text-align:center;color:#c3ccbd}
 #tripList{margin-top:6px}
+#favList{margin-top:6px}
 .trip{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;background:#20262b;margin:4px 0;cursor:pointer;font-size:12.5px}
 .trip .tm{color:#8d97a0;font-size:10.5px}
 .trip .dx{margin-left:auto;color:#7d8878;cursor:pointer;padding:2px 6px}
@@ -182,6 +183,8 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   <div id="dbody">
     <div class="ditem" id="miTrip"><span class="ic">&#128506;</span>Plan a trip</div>
     <div id="tripList"></div>
+    <div class="ditem" id="miFav"><span class="ic">&#9733;</span>Saved places</div>
+    <div id="favList"></div>
   </div>
   <div id="dabout">Map data &copy; OpenStreetMap contributors &middot; Imagery &copy; Esri</div>
   <div id="dftr"><div class="ditem" id="miDl"><span class="ic">&#10515;</span>Download app</div><div class="ditem" id="miSet"><span class="ic">&#9881;</span>Settings</div></div>
@@ -405,7 +408,7 @@ function doSuggest(q){
 }
 /* place card */
 var pcEl=document.createElement('div');pcEl.className='sheet2';pcEl.id='pcard';
-pcEl.innerHTML='<h3 id="pcT"></h3><p id="pcS" style="color:#8d97a0;font-size:12.5px;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></p><div class="srow2" style="margin-top:10px"><button id="pcNav">Start navigation</button><button id="pcPlan">Plan for later</button></div><div class="srow2" style="margin-top:8px"><button id="pcClose">Close</button></div>';
+pcEl.innerHTML='<h3 id="pcT"></h3><p id="pcS" style="color:#8d97a0;font-size:12.5px;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></p><div class="srow2" style="margin-top:10px"><button id="pcNav">Start navigation</button><button id="pcPlan">Plan for later</button></div><div class="srow2" style="margin-top:8px"><button id="pcSave">Save</button><button id="pcClose">Close</button></div>';
 document.body.appendChild(pcEl);
 var pcItem=null;
 function openPlaceCard(it){
@@ -422,6 +425,7 @@ function openPlaceCard(it){
 document.getElementById('pcClose').onclick=function(){pcEl.style.display='none';};
 document.getElementById('pcNav').onclick=function(){if(!pcItem)return;pcEl.style.display='none';startGuidedNav(pcItem);};
 document.getElementById('pcPlan').onclick=function(){if(!pcItem)return;pcEl.style.display='none';document.getElementById('tdest').value=pcItem.name||'';tsheet.style.display='block';};
+document.getElementById('pcSave').onclick=function(){if(!pcItem)return;saveFav(pcItem);pcEl.style.display='none';};
 /* guided navigation */
 var nav={on:false,steps:[],geom:null,dest:null,si:0,ci:0,offN:0,rerouting:false,arrived:false,remM:0,durMin:0};
 var navUI=document.createElement('div');navUI.id='navui';navUI.style.display='none';
@@ -772,6 +776,34 @@ function renderTrips(){
   });
 }
 renderTrips();
+var favs=loadLs('pxth_favs',[]);
+function saveFav(it){
+  var nm=it.name||'Saved place';
+  var dup=favs.some(function(f){return Math.abs(f.lat-it.lat)<0.00001&&Math.abs(f.lon-it.lon)<0.00001;});
+  if(dup){toast('Already in your saved places');return;}
+  favs.unshift({name:nm,sub:it.sub||'',lat:it.lat,lon:it.lon,ts:Date.now()});
+  if(favs.length>50)favs=favs.slice(0,50);
+  saveLs('pxth_favs',favs);renderFavs();toast('Saved to your places');
+}
+function renderFavs(){
+  var el=document.getElementById('favList');el.innerHTML='';
+  favs.forEach(function(f,i){
+    var d=document.createElement('div');d.className='trip';
+    var sb=(f.sub||'').length>18?f.sub.slice(0,18)+'\u2026':(f.sub||'');
+    d.innerHTML='<span>'+(f.name.length>26?f.name.slice(0,26)+'\u2026':f.name)+'</span><span class="tm">'+sb+'</span><span class="dx">&#10005;</span>';
+    d.onclick=function(ev){
+      if(ev.target.className==='dx'){favs.splice(i,1);saveLs('pxth_favs',favs);renderFavs();return;}
+      routeTo({lat:f.lat,lon:f.lon});drawer.classList.remove('open');scrim.style.display='none';
+    };
+    el.appendChild(d);
+  });
+}
+renderFavs();
+document.getElementById('miFav').onclick=function(){
+  drawer.classList.remove('open');scrim.style.display='none';
+  if(!favs.length){toast('No saved places yet. Open a place and tap Save.');return;}
+  try{map.fitBounds(favs.map(function(f){return [f.lon,f.lat];}),{padding:80,maxZoom:15});}catch(e){}
+};
 /* settings */
 var labelsOn=true,reportsOn=true;
 document.getElementById('miSet').onclick=function(){drawer.classList.remove('open');scrim.style.display='none';ssheet.style.display='block';};
