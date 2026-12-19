@@ -67,8 +67,8 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .maplibregl-ctrl-group{background:#1c2126!important}
 .maplibregl-ctrl-group button{background:#1c2126!important}
 .maplibregl-ctrl-attrib{background:rgba(23,27,31,.8)!important;color:#6b7568!important;font-size:9.5px}
-#map .maplibregl-ctrl-attrib{width:26px!important;height:26px!important;overflow:hidden!important;padding:2px 24px 2px 0!important;border-radius:13px!important}
-#map .maplibregl-ctrl-attrib.xopen{width:auto!important;height:auto!important}
+.maplibregl-ctrl-attrib{width:26px!important;height:26px!important;overflow:hidden!important;padding:2px 24px 2px 0!important;border-radius:13px!important}
+.maplibregl-ctrl-attrib.xopen{width:auto!important;height:auto!important}
 .maplibregl-ctrl-attrib a{color:#8a9587!important}
 #burger{width:44px;height:44px;flex:0 0 44px;margin-top:1px;background:rgba(26,31,36,.95);border:1px solid #333a41;
   border-radius:12px;color:#e8edf2;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
@@ -226,7 +226,7 @@ var store=loadLs('axpoc_map_v1',{reports:[],cleared:{}}), auth=loadLs('axpoc_map
 var proto=new pmtiles.Protocol({metadata:true});
 maplibregl.addProtocol('pmtiles',proto.tile);
 var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:5,maxZoom:16.5,attributionControl:false});
-map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');try{var _att=document.querySelector('.maplibregl-ctrl-attrib');if(_att){_att.classList.remove('maplibregl-compact-show');_att.removeAttribute('open');var _ab=_att.querySelector('.maplibregl-ctrl-attrib-button');if(_ab)_ab.addEventListener('click',function(){setTimeout(function(){_att.classList.toggle('xopen',_att.classList.contains('maplibregl-compact-show'));},0);});}}catch(e){}
+map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');try{var _att=document.querySelector('.maplibregl-ctrl-attrib');if(_att){_att.setAttribute('data-pxth-credits','v17');_att.classList.remove('maplibregl-compact-show');_att.removeAttribute('open');var _ab=_att.querySelector('.maplibregl-ctrl-attrib-button');if(_ab)_ab.addEventListener('click',function(){setTimeout(function(){_att.classList.toggle('xopen',_att.classList.contains('maplibregl-compact-show'));},0);});}}catch(e){}
 map.addControl(new maplibregl.NavigationControl(),'bottom-right');
 var geo=new maplibregl.GeolocateControl({trackUserLocation:true});
 map.addControl(geo,'bottom-right');
