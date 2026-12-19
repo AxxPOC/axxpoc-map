@@ -481,6 +481,7 @@ function cdotDraw(j){var cl=[],im=[];(j.features||[]).forEach(function(f){if(!f.
  [['cdot-cl',cl,'#ff3b30',5],['cdot-im',im,'#ffa64d',4]].forEach(function(a){var id=a[0],d={type:'FeatureCollection',features:a[1]};if(map.getSource(id)){map.getSource(id).setData(d);}else{map.addSource(id,{type:'geojson',data:d});map.addLayer({id:id,type:'line',source:id,paint:{'line-color':a[2],'line-width':a[3],'line-opacity':.85}});}});}
 function cdotPull(i){if(i>=cdotFeeds.length)return;fetch(cdotFeeds[i]).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){if(j&&j.features&&j.features.length){cdotDraw(j);}}).catch(function(){cdotPull(i+1);});}
 (function(){function st(){try{if(map.isStyleLoaded()){cdotPull(0);}else{map.once('load',function(){cdotPull(0);});}}catch(e){}}st();setInterval(function(){cdotPull(0);},300000);})();
+if(spd.demo)startNav();
 </script>
 
 </body>
