@@ -168,7 +168,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.16 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.17 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -347,6 +347,31 @@ function updLocMarker(pos){
   }catch(e){}
 }
 map.on('geolocate',function(e){updLocMarker(e);});
+
+/* target button: always-responsive recenter with plain-language errors
+   (maplibre leaves the stock geolocate button dead-disabled once geolocation
+   has been denied or is unavailable, so taps do nothing: replaced with our own) */
+var geoBtn=document.querySelector('.maplibregl-ctrl-bottom-right button.maplibregl-ctrl-geolocate');
+if(geoBtn){
+  var geoBtn2=geoBtn.cloneNode(true);
+  geoBtn2.disabled=false;geoBtn2.removeAttribute('disabled');
+  geoBtn2.title='Center on my location';geoBtn2.setAttribute('aria-label','Center on my location');
+  geoBtn.parentNode.replaceChild(geoBtn2,geoBtn);
+  geoBtn2.addEventListener('click',function(){
+    toast('Finding you\u2026');
+    try{
+      if(!navigator.geolocation){toast("Location isn't available on this device");return;}
+      navigator.geolocation.getCurrentPosition(function(p){
+        try{updLocMarker(p);}catch(e){}
+        try{maybeAsk(p);}catch(e){}
+        try{map.easeTo({center:[p.coords.longitude,p.coords.latitude],duration:700});}catch(e){}
+        toast('Centered on your location');
+      },function(err){
+        toast(err&&err.code===1?'Location is off for this site \u2014 allow it in your browser settings':'Couldn\u2019t get your location, try again');
+      },{timeout:10000,enableHighAccuracy:true});
+    }catch(e){toast("Couldn't get your location");}
+  });
+}
 var LOC_SHAPES=[['dot','Dot'],['ring','Ring dot'],['arrow','Arrow'],['chevron','Chevron']];
 var LOC_COLORS=['#2b7cff','#b6ff2e','#ff5252','#ffa64d','#b366ff','#ff6ea8','#ffffff'];
 function rebuildLoc(){if(!locMk)return;var p=locMk.getLngLat();locMk.remove();locMk=new maplibregl.Marker({element:locShapeEl(store.loc.shape,store.loc.color)}).setLngLat(p).addTo(map);}
