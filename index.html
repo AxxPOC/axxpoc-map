@@ -73,6 +73,11 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   box-shadow:6px 0 24px rgba(0,0,0,.5)}
 #drawer.open{transform:translateX(0)}
 #map .maplibregl-ctrl-attrib{display:none!important}
+#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-geolocate{background:url(pxth-locate.png) center/60% no-repeat!important;width:35px;height:35px;border-radius:12px}
+#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{background:url(pxth-zoom.png) center/100% 100% no-repeat!important;border:none!important;box-shadow:none!important;width:35px!important;border-radius:15px;overflow:hidden}
+#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button{background:none!important;border:none!important;box-shadow:none;width:35px}
+#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button:before,#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button:after{content:none!important}
+#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin-bottom:12px}
 #dabout{padding:10px 16px;border-top:1px solid #262c31;color:#7d8878;font-size:10.5px;letter-spacing:.3px}
 #scrim{position:absolute;inset:0;z-index:24;background:rgba(0,0,0,.35);display:none}
 #brand{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #262c31}
@@ -145,11 +150,6 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .res .rk{font-size:9.5px;color:#7d8878;letter-spacing:.6px;text-transform:uppercase;margin-top:1px}
 .res.sel,.res:hover{background:#242b31}
 
-/* map credits chip: collapsed by default, tap (i) to open */
-#crd{position:fixed;right:10px;bottom:88px;z-index:40;display:flex;align-items:center;background:rgba(23,27,31,.85);border-radius:13px;height:24px;max-width:calc(100vw - 24px)}
-#crd.open{height:24px}
-#crdb{border:none;background:none;color:#8a9587;font-size:12px;font-weight:700;cursor:pointer;width:24px;height:24px;line-height:24px;text-align:center;padding:0}
-#crdx{color:#6b7568;font-size:9.5px;padding:0 10px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #crdx a{color:#8a9587}
 </style>
 </head>
@@ -164,7 +164,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.10 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.11 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -292,9 +292,11 @@ var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,
 try{var _ac=document.querySelector('.maplibregl-ctrl-attrib');if(_ac&&_ac.parentNode)_ac.parentNode.removeChild(_ac);}catch(e){}
 map.on('load',function(){try{var _ac2=document.querySelector('.maplibregl-ctrl-attrib');if(_ac2&&_ac2.parentNode)_ac2.parentNode.removeChild(_ac2);}catch(e){}});
 
-map.addControl(new maplibregl.NavigationControl(),'bottom-right');
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right');
 var geo=new maplibregl.GeolocateControl({trackUserLocation:true,showUserLocation:false,showAccuracyCircle:false});
 map.addControl(geo,'bottom-right');
+var cmpEl=document.getElementById('cmpw');
+if(cmpEl){cmpEl.style.cursor='pointer';cmpEl.addEventListener('click',function(){try{map.easeTo({bearing:0,duration:600});}catch(e){}});}
 
 /* my location marker */
 function hexA(h,a){var r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return 'rgba('+r+','+g+','+b+','+a+')';}
@@ -1102,8 +1104,5 @@ mcv.addEventListener('touchmove',function(e){if(lpT&&lpXY&&e.touches.length===1&
 mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd(t.clientX,t.clientY);});
 </script>
 
-</div><div id="crd"><button id="crdb" aria-label="Map data credits" title="Map data credits">ⓘ</button><span id="crdx" hidden>© <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div><script>
-(function(){var c=document.getElementById('crd'),b=document.getElementById('crdb'),x=document.getElementById('crdx');if(!c||!b||!x)return;b.addEventListener('click',function(){x.hidden=!x.hidden;});
-})();
-</script></body>
+</div></body>
 </html>
