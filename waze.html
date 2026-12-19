@@ -160,7 +160,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:14px 2px 8px">NAVIGATION VOICE</div>
   <div class="srow2" id="voicerow" style="flex-wrap:wrap;margin:0"></div>
   <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:14px 2px 8px">APPROACH SOUND</div>
-  <div class="srow2" id="sndrow" style="margin:0"><button class="des" data-snd="off">Off</button><button class="des on" data-snd="bell">Bell</button><button class="des" data-snd="chime">Chime</button><button class="des" data-snd="horn">Horn</button></div>
+  <div class="srow2" id="sndrow" style="flex-wrap:wrap;margin:0"><button class="des" data-snd="off">Off</button><button class="des on" data-snd="bell">Bell</button><button class="des" data-snd="chime">Chime</button><button class="des" data-snd="horn">Horn</button><button class="des" data-snd="ping">Ping</button><button class="des" data-snd="sonar">Sonar</button><button class="des" data-snd="knock">Knock</button><button class="des" data-snd="siren">Siren</button><button class="des" data-snd="beeps">Beeps</button><button class="des" data-snd="alarm">Alarm</button><button class="des" data-snd="whistle">Whistle</button><button class="des" data-snd="gong">Gong</button><button class="des" data-snd="radar">Radar</button><button class="des" data-snd="twinkle">Twinkle</button></div>
   <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:14px 2px 8px">CUSTOM VOICE</div>
   <div class="srow2" id="cvrow" style="flex-wrap:wrap;margin:0"></div>
   <div class="srow2" style="margin:8px 0 0"><button class="des" id="cvRec">&#9679; Record</button><button class="des" id="cvPlay">&#9654; Play</button><button class="des" id="cvDel">Delete</button></div>
@@ -553,6 +553,16 @@ function playSnd(){
   if(sndPick==='bell'){tone(880,0,0.7,'sine',0.35);tone(1320,0.02,0.5,'sine',0.15);}
   else if(sndPick==='chime'){tone(660,0,0.35,'sine',0.3);tone(880,0.18,0.4,'sine',0.3);tone(1100,0.36,0.5,'sine',0.3);}
   else if(sndPick==='horn'){tone(370,0,0.28,'square',0.18);tone(466,0,0.28,'square',0.18);tone(370,0.34,0.28,'square',0.18);tone(466,0.34,0.28,'square',0.18);}
+  else if(sndPick==='ping'){tone(1320,0,0.16,'sine',0.32);}
+  else if(sndPick==='sonar'){tone(520,0,0.5,'sine',0.32);tone(520,0.45,0.35,'sine',0.16);}
+  else if(sndPick==='knock'){tone(150,0,0.08,'square',0.4);tone(150,0.17,0.1,'square',0.3);}
+  else if(sndPick==='siren'){tone(680,0,0.22,'sine',0.26);tone(920,0.22,0.22,'sine',0.26);tone(680,0.44,0.22,'sine',0.26);tone(920,0.66,0.22,'sine',0.26);}
+  else if(sndPick==='beeps'){tone(880,0,0.09,'square',0.22);tone(880,0.15,0.09,'square',0.22);tone(880,0.3,0.14,'square',0.22);}
+  else if(sndPick==='alarm'){for(var ai=0;ai<5;ai++){tone(1046,ai*0.09,0.07,'sawtooth',0.16);tone(740,ai*0.09+0.045,0.05,'sawtooth',0.14);}}
+  else if(sndPick==='whistle'){var wo=AC.createOscillator(),wg=AC.createGain();wo.type='sine';wo.frequency.setValueAtTime(600,t);wo.frequency.linearRampToValueAtTime(1500,t+0.35);wo.connect(wg);wg.connect(AC.destination);wg.gain.setValueAtTime(0.001,t);wg.gain.linearRampToValueAtTime(0.25,t+0.06);wg.gain.exponentialRampToValueAtTime(0.001,t+0.42);wo.start(t);wo.stop(t+0.45);}
+  else if(sndPick==='gong'){tone(196,0,1.2,'triangle',0.42);tone(294,0,0.9,'sine',0.18);tone(392,0.02,0.6,'sine',0.1);}
+  else if(sndPick==='radar'){tone(1046,0,0.12,'sine',0.3);tone(1046,0.4,0.1,'sine',0.14);tone(1046,0.8,0.09,'sine',0.06);}
+  else if(sndPick==='twinkle'){tone(1046,0,0.14,'sine',0.24);tone(1318,0.09,0.14,'sine',0.24);tone(1568,0.18,0.14,'sine',0.24);tone(2093,0.27,0.24,'sine',0.24);}
   }catch(e){}
 }
 document.querySelectorAll('#sndrow .des').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-snd')===sndPick);b.onclick=function(){sndPick=b.getAttribute('data-snd');saveLs('pxth_sound',sndPick);document.querySelectorAll('#sndrow .des').forEach(function(x){x.classList.toggle('on',x===b);});playSnd();};});
