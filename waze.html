@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 #chip b{color:#9ADB0A}
 #routechip{position:absolute;top:110px;left:12px;z-index:9;display:none;background:#1c2126;border:1px solid #2f5a75;
   color:#bfe3ff;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-#fab{position:absolute;right:14px;bottom:150px;z-index:10;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;
+#fab{position:absolute;right:14px;bottom:24px;z-index:10;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;
   background:transparent;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.5);
   display:flex;align-items:center;justify-content:center;line-height:1}
 #fab img{width:100%;height:100%;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
@@ -63,6 +63,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 #place{background:#e8890c!important;color:#171b1f!important;border-color:#e8890c!important}
 #toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;display:none;background:#20340f;
   border:1px solid #3d5c1a;color:#c8f542;border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:600}
+.maplibregl-ctrl-bottom-right{bottom:92px}
 .maplibregl-ctrl-group{background:#1c2126!important}
 .maplibregl-ctrl-group button{background:#1c2126!important}
 .maplibregl-ctrl-attrib{background:rgba(23,27,31,.8)!important;color:#6b7568!important;font-size:9.5px}
@@ -188,11 +189,11 @@ var API='https://axx-express-pay.jacobuslucasbrandt.workers.dev';
 var TYPES={
   accident:{label:'Crash',color:'#ff5252',img:'pxth-crash-96.png'},
   road_object:{label:'Object in road',color:'#ffa64d',img:'pxth-obj-96.png'},
-  lane_closure:{label:'Lane closure',color:'#ffd24d'},
+  lane_closure:{label:'Lane closure',color:'#ffd24d',img:'pxth-lane-96.png'},
   police:{label:'Police activity',color:'#4da6ff',img:'pxth-cop-96.png'},
   disabled_vehicle:{label:'Stranded vehicle',color:'#ffe066',img:'pxth-strand-96.png'},
   construction:{label:'Construction zone',color:'#ff8a3d',img:'pxth-constr-96.png'},
-  hazard:{label:'Other hazard',color:'#b366ff'}
+  hazard:{label:'Other hazard',color:'#b366ff',img:'pxth-haz-96.png'}
 };
 function ago(ts){try{ts=+ts;if(!ts)return '';var d=Date.now()-ts;if(d<0)d=0;
   if(d<60000)return 'just now';var m=d/60000;if(m<60)return Math.floor(m)+' min ago';
@@ -438,6 +439,15 @@ document.getElementById('setReports').onclick=function(){
 var toastT=null;
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
   clearTimeout(toastT);toastT=setTimeout(function(){t.style.display='none';},2600);}
+
+/* CDOT road conditions: red = closed, orange = impacted/traffic */
+var cdotFeeds=['https://services1.arcgis.com/2yz3jQTG5UkbZBase/arcgis/rest/services/RoadConditions/FeatureServer/0/query?where=1%3D1&f=geojson&outFields=*','https://maps.codot.gov/api/roadconditions'];
+function cdotKind(p){var s='';try{['status','roadConditionStatus','roadStatus','eventStatus','condition','classification','eventClassification','alertLevel','severity'].forEach(function(k){if(p&&p[k])s=String(p[k]);});}catch(e){}s=(s||JSON.stringify(p||{})).toLowerCase();return (s.indexOf('clos')>-1||s.indexOf('block')>-1||s.indexOf('shut')>-1)?'closed':'impacted';}
+function cdotInBox(g){var c=g&&g.coordinates;if(!c||!c.length)return false;var a=c[0];var lon,lat;if(Array.isArray(a)&&typeof a[0]==='number'){lon=a[0];lat=a[1];}else if(Array.isArray(a)&&Array.isArray(a[0])){lon=a[0][0];lat=a[0][1];}else{return false;}return lat>=38.4&&lat<=39.3&&lon>=-105.25&&lon<=-104.3;}
+function cdotDraw(j){var cl=[],im=[];(j.features||[]).forEach(function(f){if(!f.geometry)return;if(!cdotInBox(f.geometry))return;(cdotKind(f.properties)==='closed'?cl:im).push(f);});
+ [['cdot-cl',cl,'#ff3b30',5],['cdot-im',im,'#ffa64d',4]].forEach(function(a){var id=a[0],d={type:'FeatureCollection',features:a[1]};if(map.getSource(id)){map.getSource(id).setData(d);}else{map.addSource(id,{type:'geojson',data:d});map.addLayer({id:id,type:'line',source:id,paint:{'line-color':a[2],'line-width':a[3],'line-opacity':.85}});}});}
+function cdotPull(i){if(i>=cdotFeeds.length)return;fetch(cdotFeeds[i]).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){if(j&&j.features&&j.features.length){cdotDraw(j);}}).catch(function(){cdotPull(i+1);});}
+(function(){function st(){try{if(map.isStyleLoaded()){cdotPull(0);}else{map.once('load',function(){cdotPull(0);});}}catch(e){}}st();setInterval(function(){cdotPull(0);},300000);})();
 </script>
 
 </body>
