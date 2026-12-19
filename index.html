@@ -285,7 +285,7 @@ function saveLs(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var store=loadLs('axpoc_map_v1',{reports:[],cleared:{}}), auth=loadLs('axpoc_map_auth',null), comm={blips:[]};
 var proto=new pmtiles.Protocol({metadata:true});
 maplibregl.addProtocol('pmtiles',proto.tile);
-var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:5,maxZoom:16.5,attributionControl:false});
+var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:2,maxZoom:16.5,attributionControl:false});
 
 map.addControl(new maplibregl.NavigationControl(),'bottom-right');
 var geo=new maplibregl.GeolocateControl({trackUserLocation:true,showUserLocation:false,showAccuracyCircle:false});
@@ -766,9 +766,8 @@ document.getElementById('miSet').onclick=function(){drawer.classList.remove('ope
 document.getElementById('sclose').onclick=function(){ssheet.style.display='none';};
 document.getElementById('setLabels').onclick=function(){
   labelsOn=!labelsOn;this.classList.toggle('on',labelsOn);
-  ['road-label','road-label-major','place-city','place-town','place-suburb','place-state'].forEach(function(id){
-    if(map.getLayer(id))map.setLayoutProperty(id,'visibility',labelsOn?'visible':'none');
-  });
+  var L=map.getStyle().layers||[];
+  L.forEach(function(l){if(l.type==='symbol'&&l.id.indexOf('axx-route')!==0){try{map.setLayoutProperty(l.id,'visibility',labelsOn?'visible':'none');}catch(e){}}});
 };
 document.getElementById('setReports').onclick=function(){
   reportsOn=!reportsOn;this.classList.toggle('on',reportsOn);
@@ -953,7 +952,7 @@ var design=loadLs('pxth_design','night'),lastRouteGeo=null,cdotLast=null;
 function readdStyle(){
   if(lastRouteGeo){try{map.addSource('route',{type:'geojson',data:{type:'Feature',geometry:lastRouteGeo}});map.addLayer({id:'route',type:'line',source:'route',paint:{'line-color':'#3fa9f5','line-width':6,'line-opacity':.9,'line-blur':.4}});routeLine=true;}catch(e){}}
   if(cdotLast)try{cdotDraw(cdotLast);}catch(e){}
-  if(!labelsOn)['road-label','road-label-major','place-city','place-town','place-state'].forEach(function(id){if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');});
+  if(!labelsOn){var L=map.getStyle().layers||[];L.forEach(function(l){if(l.type==='symbol'){try{map.setLayoutProperty(l.id,'visibility','none');}catch(e){}}});}
 }
 function applyDesign(name){
   design=name;saveLs('pxth_design',name);
