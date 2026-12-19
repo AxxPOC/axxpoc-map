@@ -28,9 +28,10 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 #chip b{color:#9ADB0A}
 #routechip{position:absolute;top:110px;left:12px;z-index:9;display:none;background:#1c2126;border:1px solid #2f5a75;
   color:#bfe3ff;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-#fab{position:absolute;right:14px;bottom:150px;z-index:10;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;
-  background:#e8890c;color:#171b1f;font-size:23px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.5);
+#fab{position:absolute;right:14px;bottom:150px;z-index:10;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;
+  background:transparent;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.5);
   display:flex;align-items:center;justify-content:center;line-height:1}
+#fab img{width:100%;height:100%;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
 #sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;display:none;background:#1c2126;border-top:1px solid #333a41;
   border-radius:16px 16px 0 0;padding:14px 14px 18px;box-shadow:0 -8px 30px rgba(0,0,0,.55)}
 #sheet h3{margin:0 0 10px;font-size:13.5px;color:#c3ccbd;font-weight:700}
@@ -63,7 +64,8 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 #brand .wm{font-weight:800;font-size:17px;letter-spacing:1.5px;color:#e8edf2}
 #brand .gx{color:#b6ff2e}
 #acct{padding:18px 16px 14px;border-bottom:1px solid #262c31;display:flex;align-items:center;gap:12px}
-#avtar{width:42px;height:42px;border-radius:50%;background:#e8890c;color:#171b1f;font-weight:800;font-size:18px;
+#avtar{width:42px;height:42px;border-radius:50%;background:transparent;color:#171b1f;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#avtar img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#e8890c;
   display:flex;align-items:center;justify-content:center;flex:0 0 42px}
 #acct .nm{font-weight:700;font-size:14px}
 #acct .em{color:#8d97a0;font-size:11.5px;margin-top:2px;word-break:break-all}
@@ -104,7 +106,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 </div>
 <div id="chip"><b>PXTH</b> — preview v0.3 · own tiles · search · routing · reports</div>
 <div id="routechip"></div>
-<button id="fab" title="Report a hazard">+</button>
+<button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
   <h3>Report at the map center</h3>
   <div id="tgrid"></div>
@@ -242,6 +244,7 @@ function routeTo(it){
   } else go(map.getCenter().lat,map.getCenter().lng);
 }
 /* report */
+function driverMarker(lng,lat){var el=document.createElement('div');el.style.cssText='width:46px;height:46px;background:url(pxth-waypoint.png) center/contain no-repeat;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));';return new maplibregl.Marker({element:el}).setLngLat([lng,lat]);}
 var fab=document.getElementById('fab'),sheet=document.getElementById('sheet'),picked=null;
 var tg=document.getElementById('tgrid');
 Object.keys(TYPES).forEach(function(t){
