@@ -161,6 +161,10 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   <div class="srow2" id="voicerow" style="flex-wrap:wrap;margin:0"></div>
   <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:14px 2px 8px">APPROACH SOUND</div>
   <div class="srow2" id="sndrow" style="margin:0"><button class="des" data-snd="off">Off</button><button class="des on" data-snd="bell">Bell</button><button class="des" data-snd="chime">Chime</button><button class="des" data-snd="horn">Horn</button></div>
+  <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:14px 2px 8px">CUSTOM VOICE</div>
+  <div class="srow2" id="cvrow" style="flex-wrap:wrap;margin:0"></div>
+  <div class="srow2" style="margin:8px 0 0"><button class="des" id="cvRec">&#9679; Record</button><button class="des" id="cvPlay">&#9654; Play</button><button class="des" id="cvDel">Delete</button></div>
+  <div id="cvStat" style="font-size:11.5px;color:#7d8878;margin-top:6px">Pick a phrase, then record it in your own voice</div>
   <div class="srow2" style="margin-top:10px"><button id="sclose">Done</button></div>
 </div>
 <div id="spdw"><div class="spd-sign" id="spdl">&ndash;</div><div class="spd-cur"><span id="spdv">0</span><small>mph</small></div></div>
@@ -507,7 +511,9 @@ document.querySelectorAll('#desrow .des').forEach(function(b){b.onclick=function
 if(design&&design!=='night')applyDesign(design);
 /* navigation voice + spoken turns */
 var voicePick=loadLs('pxth_voice','');
-function speak(t){if(!window.speechSynthesis||!t)return;try{var u=new SpeechSynthesisUtterance(t);if(voicePick){var vs=speechSynthesis.getVoices();for(var i=0;i<vs.length;i++){if(vs[i].voiceURI===voicePick){u.voice=vs[i];break;}}}speechSynthesis.speak(u);}catch(e){}}
+function speak(t){if(!t)return;
+ if(voicePick==='custom'){var pk0=phKey(t);if(pk0&&have[pk0]){playSeq([pk0]);return;}}
+ if(!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);if(voicePick){var vs=speechSynthesis.getVoices();for(var i=0;i<vs.length;i++){if(vs[i].voiceURI===voicePick){u.voice=vs[i];break;}}}speechSynthesis.speak(u);}catch(e){}}
 function buildVoiceChips(){
   var row=document.getElementById('voicerow');if(!row||!window.speechSynthesis)return;
   var vs=speechSynthesis.getVoices().filter(function(v){return (v.lang||'').toLowerCase().indexOf('en')===0;});
@@ -516,6 +522,9 @@ function buildVoiceChips(){
   opts.forEach(function(op){var b=document.createElement('button');b.className='des'+((op.uri||'')===(voicePick||'')?' on':'');b.textContent=op.name;b.setAttribute('data-uri',op.uri);
     b.onclick=function(){voicePick=op.uri;saveLs('pxth_voice',voicePick);row.querySelectorAll('.des').forEach(function(x){x.classList.toggle('on',x===b);});speak('Navigation voice set');};
     row.appendChild(b);});
+  var mv=document.createElement('button');mv.className='des'+(voicePick==='custom'?' on':'');mv.textContent='My voice';mv.setAttribute('data-uri','custom');
+  mv.onclick=function(){voicePick='custom';saveLs('pxth_voice','custom');row.querySelectorAll('.des').forEach(function(x){x.classList.toggle('on',x===mv);});sayPhrase('turn right');};
+  row.appendChild(mv);
 }
 if(window.speechSynthesis){try{speechSynthesis.onvoiceschanged=buildVoiceChips;}catch(e){}setTimeout(buildVoiceChips,400);}
 var navSteps=null,navIdx=0;
@@ -532,8 +541,8 @@ function announceTurns(lat,lng){
   while(navIdx<navSteps.length&&navSteps[navIdx].said)navIdx++;
   if(navIdx>=navSteps.length)return;
   var s=navSteps[navIdx],d=distM(lat,lng,s.loc[1],s.loc[0]);
-  if(d<80){s.said=true;var ph=turnPhrase(s);if(ph)speak(ph);}
-  else if(d<400&&!s.saidFar){s.saidFar=true;var ph2=turnPhrase(s);if(ph2)speak('In about '+Math.round(d*3.28084/100)*100+' feet, '+ph2.charAt(0).toLowerCase()+ph2.slice(1));}
+  if(d<80){s.said=true;var ph=turnPhrase(s);if(ph)sayPhrase(ph);}
+  else if(d<400&&!s.saidFar){s.saidFar=true;var ph2=turnPhrase(s);if(!ph2)return;var ft=Math.round(d*3.28084/100)*100;sayFar(ft,ph2);}
 }
 /* approach sounds */
 var sndPick=loadLs('pxth_sound','bell'),AC=null;
@@ -547,6 +556,45 @@ function playSnd(){
   }catch(e){}
 }
 document.querySelectorAll('#sndrow .des').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-snd')===sndPick);b.onclick=function(){sndPick=b.getAttribute('data-snd');saveLs('pxth_sound',sndPick);document.querySelectorAll('#sndrow .des').forEach(function(x){x.classList.toggle('on',x===b);});playSnd();};});
+/* custom voice: record your own phrases */
+var have={};
+var CV_ITEMS=[['t_left','turn left'],['t_right','turn right'],['straight','continue straight'],['keep_left','keep left'],['keep_right','keep right'],['roundabout','take the roundabout'],['arrived','you have arrived'],['in_about','in about'],['feet','feet'],['hundred','hundred'],['n1','one'],['n2','two'],['n3','three'],['n4','four'],['n5','five'],['n6','six'],['n7','seven'],['n8','eight'],['n9','nine']];
+var PH_ITEMS=[['turn left','t_left'],['turn right','t_right'],['continue straight','straight'],['keep left','keep_left'],['keep right','keep_right'],['take the roundabout','roundabout'],['you have arrived','arrived']];
+function phKey(t){t=(t||'').toLowerCase();for(var i=0;i<PH_ITEMS.length;i++){if(t.indexOf(PH_ITEMS[i][0])===0)return PH_ITEMS[i][1];}return null;}
+var cvdb=null;
+function cvOpen(){return new Promise(function(res){try{var r=indexedDB.open('pxth_cv',1);r.onupgradeneeded=function(){r.result.createObjectStore('clips');};r.onsuccess=function(){res(r.result);};r.onerror=function(){res(null);};}catch(e){res(null);}});}
+function cvTx(mode){return cvdb?cvdb.transaction('clips',mode).objectStore('clips'):null;}
+function cvPut(k,blob){var st=cvTx('readwrite');if(st)st.put(blob,k);}
+function cvDel(k){var st=cvTx('readwrite');if(st)st.delete(k);}
+function cvGet(k){return new Promise(function(res){var st=cvTx('readonly');if(!st){res(null);return;}var rq=st.get(k);rq.onsuccess=function(){res(rq.result||null);};rq.onerror=function(){res(null);};});}
+function playSeq(keys){return new Promise(function(res){var i=0,a=null;function next(){if(a){try{a.pause();}catch(e){}}if(i>=keys.length){res();return;}cvGet(keys[i]).then(function(b){i++;if(!b){next();return;}var u=URL.createObjectURL(b);a=a||new Audio();a.src=u;a.onended=function(){URL.revokeObjectURL(u);next();};a.onerror=function(){URL.revokeObjectURL(u);next();};a.play().catch(function(){next();});});}next();});}
+function sayPhrase(ph){if(voicePick==='custom'){var pk=phKey(ph);if(pk&&have[pk]){playSeq([pk]);return;}}speak(ph);}
+function sayFar(ft,ph){
+  if(voicePick==='custom'&&have['in_about']&&have['feet']){
+    var h=Math.floor(ft/100),ks=[];
+    if(h>=1&&h<=9&&have['n'+h]&&have['hundred'])ks=['n'+h,'hundred'];
+    if(ks.length){var pk2=phKey(ph);if(pk2&&have[pk2]){playSeq(['in_about'].concat(ks,['feet',pk2]));return;}}
+  }
+  speak('In about '+ft+' feet, '+ph.charAt(0).toLowerCase()+ph.slice(1));
+}
+var cvSel=null,mediaR=null,cvChunks=[],cvBusy=false;
+function buildCvChips(){var row=document.getElementById('cvrow');if(!row)return;row.innerHTML='';CV_ITEMS.forEach(function(it){var b=document.createElement('button');b.className='des'+(it[0]===cvSel?' on':'');b.textContent=it[1];b.style.padding='7px 9px';b.onclick=function(){cvSel=it[0];buildCvChips();document.getElementById('cvStat').textContent=have[it[0]]?'Saved. Tap record to re-record':'Tap record and say it';};row.appendChild(b);});}
+function cvRecGo(){
+  if(!cvSel){document.getElementById('cvStat').textContent='Pick a phrase first';return;}
+  if(cvBusy&&mediaR&&mediaR.state==='recording'){mediaR.stop();return;}
+  if(!navigator.mediaDevices||!window.MediaRecorder){document.getElementById('cvStat').textContent='Recording not supported on this browser';return;}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){cvBusy=true;cvChunks=[];mediaR=new MediaRecorder(stream);mediaR.ondataavailable=function(e){if(e.data&&e.data.size)cvChunks.push(e.data);};
+    mediaR.onstop=function(){stream.getTracks().forEach(function(t){t.stop();});cvBusy=false;cvRecBtn.textContent='\u25CF Record';
+      var blob=new Blob(cvChunks,{type:mediaR.mimeType||'audio/webm'});cvPut(cvSel,blob);have[cvSel]=true;document.getElementById('cvStat').textContent='Saved';};
+    mediaR.start();cvRecBtn.textContent='\u25A0 Stop';document.getElementById('cvStat').textContent='Recording... tap stop when done';
+  }).catch(function(){document.getElementById('cvStat').textContent='Microphone blocked. Allow mic access';});
+}
+var cvRecBtn=document.getElementById('cvRec'),cvStat=document.getElementById('cvStat');
+cvRecBtn.onclick=cvRecGo;
+document.getElementById('cvPlay').onclick=function(){if(!cvSel){cvStat.textContent='Pick a phrase first';return;}if(!have[cvSel]){cvStat.textContent='Not recorded yet';return;}playSeq([cvSel]);};
+document.getElementById('cvDel').onclick=function(){if(!cvSel)return;cvDel(cvSel);have[cvSel]=false;cvStat.textContent='Deleted';};
+cvOpen().then(function(db){cvdb=db;if(!db)return;var st=db.transaction('clips').objectStore('clips');var rq=st.getAllKeys();rq.onsuccess=function(){(rq.result||[]).forEach(function(k){have[k]=true;});};});
+buildCvChips();
 if(spd.demo)startNav();
 </script>
 
