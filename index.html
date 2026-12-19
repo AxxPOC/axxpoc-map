@@ -448,6 +448,7 @@ function buildNav(rt,dest){
   try{if(destPin)destPin.remove();}catch(e){}
   try{destPin=new maplibregl.Marker({color:'#b6ff2e'}).setLngLat([dest.lon,dest.lat]).addTo(map);}catch(e){}
   nav.on=true;
+  try{var c0=rt.geometry.coordinates,k1=Math.min(10,c0.length-1);map.easeTo({center:[c0[0][0],c0[0][1]],zoom:17,pitch:55,bearing:brg(c0[0][1],c0[0][0],c0[k1][1],c0[k1][0]),padding:{top:60,bottom:300},duration:1200});}catch(e){}
 }
 function startGuidedNav(dest){
   var go2=function(slat,slng){
@@ -475,8 +476,9 @@ function endGuidedNav(){
   try{map.removeSource('navroute');}catch(e){}
   try{document.getElementById('topbar').style.display='flex';}catch(e){}
   try{if(destPin){destPin.remove();destPin=null;}}catch(e){}
-  try{map.easeTo({bearing:0,duration:500});}catch(e){}
+  try{map.easeTo({bearing:0,pitch:0,zoom:12.3,duration:800});}catch(e){}
 }
+function brg(la1,lo1,la2,lo2){var y=Math.sin((lo2-lo1)*Math.PI/180)*Math.cos(la2*Math.PI/180),x=Math.cos(la1*Math.PI/180)*Math.sin(la2*Math.PI/180)-Math.sin(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.cos((lo2-lo1)*Math.PI/180);return (Math.atan2(y,x)*180/Math.PI+360)%360;}
 function navTick(lat,lng,heading,speed){
   if(!nav.on||!nav.geom||!nav.geom.coordinates.length)return;
   var cs=nav.geom.coordinates;
@@ -485,8 +487,9 @@ function navTick(lat,lng,heading,speed){
   nav.ci=bi;var off=Math.sqrt(best);
   var rem=0;for(var j2=bi;j2<cs.length-1;j2++)rem+=distM(cs[j2][1],cs[j2][0],cs[j2+1][1],cs[j2+1][0]);
   nav.remM=rem;
-  try{if(heading!=null&&!isNaN(heading))map.easeTo({center:[lng,lat],zoom:16.8,bearing:heading,duration:700,easing:function(t){return t;}});
-    else map.easeTo({center:[lng,lat],zoom:16.8,duration:700,easing:function(t){return t;}});}catch(e){}
+  var nk=Math.min(bi+8,cs.length-1),nb=brg(lat,lng,cs[nk][1],cs[nk][0]);
+  try{if(heading!=null&&!isNaN(heading))map.easeTo({center:[lng,lat],zoom:17,pitch:55,bearing:heading,padding:{top:60,bottom:300},duration:700,easing:function(t){return t;}});
+    else map.easeTo({center:[lng,lat],zoom:17,pitch:55,bearing:nb,padding:{top:60,bottom:300},duration:700,easing:function(t){return t;}});}catch(e){}
   if(off>60){nav.offN++;if(nav.offN>=3&&!nav.rerouting){nav.rerouting=true;speak('Rerouting');reroute(lat,lng);}}
   else if(off<25)nav.offN=0;
   var dEnd=distM(lat,lng,nav.dest.lat,nav.dest.lon);
@@ -514,8 +517,8 @@ function navTick(lat,lng,heading,speed){
 /* markers */
 var mk=new maplibregl.Marker();
 function elFor(type){var d=document.createElement('div');
-  if(TYPES[type].img){d.style.cssText='width:30px;height:30px;background:url('+TYPES[type].img+') center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))';return d;}
-  d.style.cssText='width:16px;height:16px;border-radius:50%;background:'+TYPES[type].color+';border:2px solid #12161a;box-shadow:0 0 6px rgba(0,0,0,.6)';
+  if(TYPES[type].img){d.style.cssText='width:40px;height:40px;background:url('+TYPES[type].img+') center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))';return d;}
+  d.style.cssText='width:22px;height:22px;border-radius:50%;background:'+TYPES[type].color+';border:2px solid #12161a;box-shadow:0 0 6px rgba(0,0,0,.6)';
   return d;}
 function renderBlips(){
   var seen={};
