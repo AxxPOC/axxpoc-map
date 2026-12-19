@@ -25,9 +25,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   font-size:17px;cursor:pointer;display:none;padding:6px}
 #sres{position:absolute;left:0;right:0;top:46px;background:#1c2126;border:1px solid #333a41;border-radius:12px;
   overflow:hidden;display:none;box-shadow:0 8px 22px rgba(0,0,0,.5);max-height:290px;overflow-y:auto}
-.res{padding:11px 14px;border-bottom:1px solid #262c31;cursor:pointer;font-size:13.5px}
-.res:hover{background:#242b31}
-.res .d{color:#8d97a0;font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .d{color:#8d97a0;font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chip{position:absolute;top:58px;left:12px;z-index:9;background:rgba(23,27,31,.92);border:1px solid #2c3238;
   color:#c3ccbd;border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:600;letter-spacing:.4px;max-width:70vw}
 #chip b{color:#9ADB0A}
@@ -110,9 +108,40 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .des{background:#2a3138;color:#e8edf2;border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
 .des.on{background:#b6ff2e;color:#171b1f}
 #spdw{position:absolute;left:14px;bottom:24px;z-index:10;display:none;align-items:center;gap:10px}
-.spd-sign{width:46px;height:56px;background:#fff;border:3px solid #15181d;border-radius:9px;color:#111;display:flex;align-items:center;justify-content:center;font:800 22px/1 'Open Sans',sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.5)}
-.spd-cur{color:#fff;font:800 30px/1 'Open Sans',sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.spd-cur small{display:block;font:600 9px/1 'Open Sans',sans-serif;color:#9aa7a0;letter-spacing:1px;margin-top:3px}
+.spdwrap{display:flex;box-shadow:0 4px 14px rgba(0,0,0,.55);border-radius:10px}
+.spd-sign{width:54px;background:#fff;border:3px solid #3a3a3a;border-right:1px solid #3a3a3a;border-radius:10px 0 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px;box-sizing:border-box}
+.spd-sign .sl{font:800 7.5px/1.25 'Open Sans',sans-serif;color:#000;text-align:center;letter-spacing:.4px}
+.spd-sign .sv{font:800 23px/1 'Open Sans',sans-serif;color:#000;margin-top:5px}
+.spd-cur{width:104px;background:#0c0e11;border:3px solid #3a3a3a;border-left:0;border-radius:0 10px 10px 0;padding:8px 7px 7px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+.spd-cur .ys{font:800 7.5px/1 'Open Sans',sans-serif;color:#fff;letter-spacing:1.2px;text-align:right}
+.spd-cur .ysrow{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.spd-cur .yv{background:#000;border:2.5px solid #7cfc00;border-radius:8px;color:#fff;font:800 22px/1 'Open Sans',sans-serif;padding:5px 9px;min-width:42px;box-sizing:border-box;text-align:center;box-shadow:0 0 9px rgba(124,252,0,.4)}
+.spd-cur .ym{font:800 9px/1 'Open Sans',sans-serif;color:#fff;letter-spacing:1px}
+/* compass (live heading) */
+#cmpw{position:absolute;left:14px;bottom:126px;z-index:10;display:none}
+#cmp{width:88px;height:88px;border-radius:50%;background:linear-gradient(145deg,#f2f5f8,#aeb6bf 55%,#dfe4ea);box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 0 3px rgba(255,255,255,.7);padding:5px;box-sizing:border-box}
+#cmpface{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 38%,#23272d,#0b0d10 75%);position:relative;overflow:hidden}
+#cmpdial{position:absolute;inset:0;transition:transform .3s linear}
+#cmparr{position:absolute;left:50%;top:3px;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:13px solid #7cfc00;filter:drop-shadow(0 0 3px rgba(124,252,0,.7))}
+#cmppill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0b0d10;border:2px solid #29b6f6;border-radius:9px;padding:4px 8px 5px;text-align:center;min-width:46px;box-sizing:border-box;box-shadow:0 0 10px rgba(41,182,246,.35)}
+#cmppill .h{font:700 6.5px/1 'Open Sans',sans-serif;color:#fff;letter-spacing:1.4px}
+#cmppill .d{font:800 15px/1 'Open Sans',sans-serif;color:#7cfc00;margin-top:2px}
+/* current street box */
+#strb{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;display:none;background:#0b0d10;color:#fff;font:800 15px/1 'Open Sans',sans-serif;padding:11px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.55);border:1px solid #23282e;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* settings sections */
+#ssheet{max-height:86vh;overflow-y:auto}
+.sech{display:flex;align-items:center;justify-content:space-between;padding:13px 2px;font-size:11px;letter-spacing:1px;color:#c3ccbd;font-weight:800;cursor:pointer;border-bottom:1px solid #23282e}
+.sech .ch{color:#7d8878;transition:transform .15s;font-size:11px}
+.sec.open .sech{border-bottom:0}
+.sec.open .sech .ch{transform:rotate(90deg)}
+.sec .secb{display:none;padding:2px 0 10px;border-bottom:1px solid #23282e}
+.sec.open .secb{display:block}
+/* search results */
+.res{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #262c31;cursor:pointer;font-size:13.5px}
+.res .ric{width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:#23282e;color:#9aa7a0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.res .rmain{flex:1;min-width:0}
+.res .rk{font-size:9.5px;color:#7d8878;letter-spacing:.6px;text-transform:uppercase;margin-top:1px}
+.res.sel,.res:hover{background:#242b31}
 
 /* map credits chip: collapsed by default, tap (i) to open */
 #crd{position:fixed;right:10px;bottom:88px;z-index:40;display:flex;align-items:center;background:rgba(23,27,31,.85);border-radius:13px;height:24px;max-width:calc(100vw - 24px)}
@@ -133,7 +162,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> — preview v0.5 · own tiles · search · routing · reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.7 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -161,24 +190,46 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 </div>
 <div class="sheet2" id="ssheet">
   <h3>Settings</h3>
+  <div class="sec open" id="secAcct"><div class="sech">ACCOUNT<span class="ch">&#9656;</span></div><div class="secb" id="acctBody"></div></div>
+  <div class="sec" id="secMap"><div class="sech">MAP<span class="ch">&#9656;</span></div><div class="secb">
   <div class="setrow">Street and place labels<div class="sw2 on" id="setLabels"></div></div>
   <div class="setrow">Show reports<div class="sw2 on" id="setReports"></div></div>
-  <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:14px 2px 8px">MAP DESIGN</div>
+  <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:12px 2px 8px">MAP DESIGN</div>
   <div class="srow2" id="desrow" style="margin:0"><button class="des on" data-d="night">Night</button><button class="des" data-d="day">Day</button><button class="des" data-d="sat">Satellite</button></div>
-  <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:14px 2px 8px">MY LOCATION MARKER</div>
+  </div></div>
+  <div class="sec" id="secLoc"><div class="sech">MY LOCATION PUCK<span class="ch">&#9656;</span></div><div class="secb">
   <div class="srow2" id="locrow" style="flex-wrap:wrap;margin:0"></div>
   <div class="srow2" id="loccolor" style="flex-wrap:wrap;margin:6px 0 0"></div>
-  <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:14px 2px 8px">NAVIGATION VOICE</div>
+  <div class="setrow" style="margin-top:6px">Show compass<div class="sw2 on" id="setCompass"></div></div>
+  </div></div>
+  <div class="sec" id="secNav"><div class="sech">NAVIGATION<span class="ch">&#9656;</span></div><div class="secb">
+  <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:4px 2px 8px">VOICE</div>
   <div class="srow2" id="voicerow" style="flex-wrap:wrap;margin:0"></div>
-  <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:14px 2px 8px">APPROACH SOUND</div>
+  <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:12px 2px 8px">APPROACH SOUND</div>
   <div class="srow2" id="sndrow" style="flex-wrap:wrap;margin:0"><button class="des" data-snd="off">Off</button><button class="des on" data-snd="bell">Bell</button><button class="des" data-snd="chime">Chime</button><button class="des" data-snd="horn">Horn</button><button class="des" data-snd="ping">Ping</button><button class="des" data-snd="sonar">Sonar</button><button class="des" data-snd="knock">Knock</button><button class="des" data-snd="siren">Siren</button><button class="des" data-snd="beeps">Beeps</button><button class="des" data-snd="alarm">Alarm</button><button class="des" data-snd="whistle">Whistle</button><button class="des" data-snd="gong">Gong</button><button class="des" data-snd="radar">Radar</button><button class="des" data-snd="twinkle">Twinkle</button></div>
   <div style="font-size:11px;letter-spacing:1px;color:#7d8878;font-weight:700;margin:14px 2px 8px">CUSTOM VOICE</div>
   <div class="srow2" id="cvrow" style="flex-wrap:wrap;margin:0"></div>
   <div class="srow2" style="margin:8px 0 0"><button class="des" id="cvRec">&#9679; Record</button><button class="des" id="cvPlay">&#9654; Play</button><button class="des" id="cvDel">Delete</button></div>
   <div id="cvStat" style="font-size:11.5px;color:#7d8878;margin-top:6px">Pick a phrase, then record it in your own voice</div>
+  </div></div>
   <div class="srow2" style="margin-top:10px"><button id="sclose">Done</button></div>
+<div class="sheet2" id="asheet">
+  <h3 id="asT">Sign in</h3>
+  <input class="inp" id="aEmail" type="email" placeholder="Email" autocomplete="email"/>
+  <input class="inp" id="aPw" type="password" placeholder="Password" autocomplete="current-password"/>
+  <div id="aSignup" style="display:none">
+    <input class="inp" id="aName" type="text" placeholder="Name (optional)"/>
+    <input class="inp" id="aUn" type="text" placeholder="Username (shows on your reports)" autocomplete="off" maxlength="20"/>
+    <div id="aUnStat" style="font-size:11.5px;color:#7d8878;margin:-4px 2px 8px"></div>
+  </div>
+  <div id="aErr" style="display:none;color:#ff8a8a;font-size:12.5px;margin:-4px 2px 8px"></div>
+  <div class="srow2"><button id="aCancel">Cancel</button><button id="aGo">Sign in</button></div>
+  <div id="aSwitch" style="text-align:center;font-size:12.5px;color:#8d97a0;margin-top:12px;cursor:pointer">New here? Create an account</div>
 </div>
-<div id="spdw"><div class="spd-sign" id="spdl">&ndash;</div><div class="spd-cur"><span id="spdv">0</span><small>mph</small></div></div>
+</div>
+<div id="spdw"><div class="spdwrap"><div class="spd-sign"><div class="sl">SPEED<br>LIMIT</div><div class="sv" id="spdl">&ndash;</div></div><div class="spd-cur"><div class="ys">YOUR SPEED</div><div class="ysrow"><div class="yv" id="spdv">0</div><div class="ym">MPH</div></div></div></div></div>
+<div id="cmpw"><div id="cmp"><div id="cmpface"><div id="cmparr"></div><div id="cmpdial"></div><div id="cmppill"><div class="h">HEADING</div><div class="d" id="cmpdir">&ndash;</div></div></div></div></div>
+<div id="strb"></div>
 <div id="toast"></div>
 <div id="dlm">
   <div class="dcard">
@@ -266,7 +317,8 @@ function updLocMarker(pos){
       if(dt>0){var dLat=(lat-locPrev.lat)*Math.PI/180,dLon=(lng-locPrev.lng)*Math.PI/180*Math.cos(lat*Math.PI/180);
         var b=Math.atan2(dLon,dLat)*180/Math.PI;hd=(b+360)%360;}}
     locPrev={lat:lat,lng:lng,t:pos.timestamp};
-    if(hd!=null&&!isNaN(hd)){var r=locMk.getElement().querySelector('.locRot');if(r)r.style.transform='rotate('+hd+'deg)';}
+    if(hd!=null&&!isNaN(hd)){var r=locMk.getElement().querySelector('.locRot');if(r)r.style.transform='rotate('+hd+'deg)';updCompass(hd);}
+    else if(!nav.on)cmpHide();
   }catch(e){}
 }
 map.on('geolocate',function(e){updLocMarker(e);});
@@ -330,14 +382,15 @@ function doSuggest(q){
       var p=f.properties,c=f.geometry.coordinates;
       var main=(p.housenumber&&p.street)?(p.housenumber+' '+p.street):(p.name||p.street||'');
       if(!main)return;
-      pRows.push({main:main,sub:[p.city||p.county,p.state].filter(Boolean).join(', '),lat:c[1],lon:c[0]});
+      var addr=!!(p.housenumber&&p.street);
+      pRows.push({main:main,sub:[p.city||p.county,p.state].filter(Boolean).join(', '),lat:c[1],lon:c[0],ic:addr?'\u2302':'\u2726',kd:addr?'Address':'Place'});
     });
     render();
   }).catch(function(){if(my!==sSeq)return;render();});
   if(hasNum){cPending=true;censusGeo(q,function(d){
     if(my!==sSeq)return;cPending=false;
     var ms=(d&&d.result&&d.result.addressMatches)||[];
-    cRows=ms.slice(0,3).map(function(m){return {main:tcA(m.matchedAddress),sub:'Exact address match',lat:m.coordinates.y,lon:m.coordinates.x};});
+    cRows=ms.slice(0,3).map(function(m){return {main:tcA(m.matchedAddress),sub:'Exact address match',lat:m.coordinates.y,lon:m.coordinates.x,ic:'\u2302',kd:'Address'};});
     render();
   });}else{cRows=[];}
 }
@@ -384,7 +437,7 @@ function mvText(st){var t=st.maneuver.type,mod=st.maneuver.modifier||'',nm=st.na
 function navDistTxt(m){var ft=m*3.28084;if(ft<1000)return Math.max(50,Math.round(ft/50)*50)+' ft';if(ft<2640)return '0.2 mi';if(ft<5280)return '0.5 mi';return Math.max(1,Math.round(ft/5280))+' mi';}
 function buildNav(rt,dest){
   nav.dest=dest;nav.geom=rt.geometry;nav.steps=[];nav.si=0;nav.ci=0;nav.offN=0;nav.rerouting=false;nav.arrived=false;
-  try{(rt.legs[0].steps||[]).forEach(function(st){nav.steps.push({loc:st.maneuver.location,txt:mvText(st),arr:mvArrow(st.maneuver.type,st.maneuver.modifier),dist:st.distance,said:{}});});}catch(e){}
+  try{(rt.legs[0].steps||[]).forEach(function(st){nav.steps.push({loc:st.maneuver.location,txt:mvText(st),name:st.name||'',arr:mvArrow(st.maneuver.type,st.maneuver.modifier),dist:st.distance,said:{}});});}catch(e){}
   nav.remM=rt.distance;nav.durMin=Math.round(rt.duration/60);
   if(map.getSource('navroute')){try{map.removeLayer('navroute');}catch(e){}map.removeSource('navroute');}
   map.addSource('navroute',{type:'geojson',data:{type:'Feature',geometry:rt.geometry}});
@@ -540,16 +593,29 @@ geo.on('geolocate',maybeAsk);
 
 /* search + routing */
 var sIn=document.getElementById('search'),sRes=document.getElementById('sres'),sx=document.getElementById('sx'),deb=null;
+var selIdx=-1;
+function markSel(){
+  var rows=sRes.querySelectorAll('.res');if(!rows.length){selIdx=-1;return;}
+  if(selIdx<0)selIdx=0;if(selIdx>=rows.length)selIdx=rows.length-1;
+  rows.forEach(function(r,i){r.classList.toggle('sel',i===selIdx);});
+  var cur=rows[selIdx];if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest'});}
 sIn.addEventListener('input',function(){
   var q=sIn.value.trim();
   sx.style.display=q?'block':'none';
-  clearTimeout(deb);
-  if(q.length<3){sRes.style.display='none';return;}
-  deb=setTimeout(function(){doSuggest(q);},350);
+  selIdx=-1;clearTimeout(deb);
+  if(q.length<3){if(!q)showRecents();else sRes.style.display='none';return;}
+  deb=setTimeout(function(){doSuggest(q);},250);
 });
+sIn.addEventListener('focus',function(){if(!sIn.value.trim())showRecents();});
 sIn.addEventListener('keydown',function(e){
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    var rows=sRes.querySelectorAll('.res');if(!rows.length||sRes.style.display!=='block')return;
+    e.preventDefault();
+    selIdx=e.key==='ArrowDown'?(selIdx<0?0:Math.min(selIdx+1,rows.length-1)):(selIdx<0?rows.length-1:Math.max(selIdx-1,0));
+    markSel();return;}
   if(e.key!=='Enter')return;
   e.preventDefault();
+  if(selIdx>=0){var rows2=sRes.querySelectorAll('.res');if(rows2[selIdx]){rows2[selIdx].click();return;}}
   var first=sRes.querySelector('.res[data-f]');
   if(first&&sRes.style.display==='block'){first.click();return;}
   var q=sIn.value.trim();if(q.length<2)return;
@@ -603,11 +669,12 @@ function startNav(){
     if(mph!=null)document.getElementById('spdv').textContent=Math.max(0,Math.min(99,Math.round(mph)));
     spd.lastLat=p.coords.latitude;spd.lastLng=p.coords.longitude;
     if(spd.j)updLimit(p.coords.latitude,p.coords.longitude);
-    if(nav.on){navTick(p.coords.latitude,p.coords.longitude,p.coords.heading,p.coords.speed);}
+    if(nav.on){navTick(p.coords.latitude,p.coords.longitude,p.coords.heading,p.coords.speed);if(p.coords.heading!=null&&!isNaN(p.coords.heading))updCompass(p.coords.heading);}
     else if(navSteps&&navSteps.length)announceTurns(p.coords.latitude,p.coords.longitude);
+    updStreet(p.coords.latitude,p.coords.longitude);
   },function(){},{enableHighAccuracy:true,maximumAge:1000,timeout:8000});
 }
-function stopNav(){spd.on=false;document.getElementById('spdw').style.display='none';if(spd.watch){navigator.geolocation.clearWatch(spd.watch);spd.watch=null;}spd.prev=null;if(nav.on)endGuidedNav();}
+function stopNav(){spd.on=false;document.getElementById('spdw').style.display='none';if(spd.watch){navigator.geolocation.clearWatch(spd.watch);spd.watch=null;}spd.prev=null;if(nav.on)endGuidedNav();cmpHide();strShow('');}
 function buildSpdGrid(){var g={};spd.j.features.forEach(function(f,i){var cs=f.geometry.coordinates;for(var k=0;k<cs.length-1;k++){var cx=Math.floor((cs[k][0]+cs[k+1][0])/2/0.004),cy=Math.floor((cs[k][1]+cs[k+1][1])/2/0.004),key=cx+','+cy;(g[key]=g[key]||[]).push(i);}});spd.grid=g;}
 function updLimit(lat,lng){if(!spd.grid||lat==null)return;var seen={},best=null,bd=35;
  for(var dx=-3;dx<=3;dx++)for(var dy=-3;dy<=3;dy++){var key=(Math.floor(lng/0.004)+dx)+','+(Math.floor(lat/0.004)+dy),arr=spd.grid[key];if(!arr)continue;for(var i=0;i<arr.length;i++){if(seen[arr[i]])continue;seen[arr[i]]=1;var d=distToPath(lat,lng,spd.j.features[arr[i]].geometry.coordinates);if(d<bd){bd=d;best=spd.j.features[arr[i]].properties.v;}}}
@@ -638,7 +705,7 @@ document.getElementById('place').onclick=function(){
   if(!picked){toast('Pick a type first');return;}
   var c=map.getCenter();
   var r={id:'l'+Date.now()+Math.floor(Math.random()*999),type:picked,lat:+c.lat.toFixed(5),lng:+c.lng.toFixed(5),
-    note:document.getElementById('note').value.trim().slice(0,140),ts:Date.now(),status:'active'};
+    note:document.getElementById('note').value.trim().slice(0,140),ts:Date.now(),status:'active',by:displayName()};
   store.reports.push(r);if(store.reports.length>120)store.reports=store.reports.slice(-120);
   saveLs('axpoc_map_v1',store);
   sheet.style.display='none';document.getElementById('note').value='';picked=null;
@@ -652,8 +719,8 @@ scrim.onclick=function(){drawer.classList.remove('open');scrim.style.display='no
 function renderAcct(){
   var a=document.getElementById('acct');
   if(auth&&auth.token){
-    var ini=(auth.name||auth.email||'?').charAt(0).toUpperCase();
-    a.innerHTML='<div id="avtar">'+ini+'</div><div><div class="nm">'+(auth.name||auth.email.split('@')[0])+'</div><div class="em">'+auth.email+'</div></div>';
+    var ini=((auth.un||auth.name||auth.email||'?').charAt(0)).toUpperCase();
+    a.innerHTML='<div id="avtar">'+ini+'</div><div><div class="nm">'+(auth.un?'@'+auth.un:(auth.name||auth.email.split('@')[0]))+'</div><div class="em">'+auth.email+'</div></div>';
   } else {
     a.innerHTML='<div id="avtar">?</div><div style="flex:1"><div class="nm">Not signed in</div><div class="em">Your reports sync across devices when you sign in</div></div>';
   }
@@ -711,6 +778,160 @@ var toastT=null;
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
   clearTimeout(toastT);toastT=setTimeout(function(){t.style.display='none';},2600);}
 
+/* ===== compass (live heading) ===== */
+store.loc.compass=store.loc.compass!==false;
+function cmpDirName(h){var names=['N','NE','E','SE','S','SW','W','NW'];return names[Math.round((((h%360)+360)%360)/45)%8];}
+function cmpOn(){return store.loc&&store.loc.compass!==false;}
+function cmpHide(){var w=document.getElementById('cmpw');if(w)w.style.display='none';}
+function buildCompassDial(){
+  var el=document.getElementById('cmpdial');if(!el)return;
+  var svg='<svg width="100%" height="100%" viewBox="0 0 100 100" style="position:absolute;inset:0">';
+  svg+='<circle cx="50" cy="50" r="45" fill="none" stroke="#29b6f6" stroke-width="2" stroke-opacity=".9"/>';
+  svg+='<circle cx="50" cy="50" r="39" fill="none" stroke="#7cfc00" stroke-width="2.5" stroke-dasharray="30 31.3" stroke-opacity=".95" transform="rotate(22 50 50)"/>';
+  for(var i=0;i<8;i++){var a=(i*45-90)*Math.PI/180,r1=i%2?34.5:32.5,r2=38;
+    svg+='<line x1="'+(50+r1*Math.cos(a)).toFixed(1)+'" y1="'+(50+r1*Math.sin(a)).toFixed(1)+'" x2="'+(50+r2*Math.cos(a)).toFixed(1)+'" y2="'+(50+r2*Math.sin(a)).toFixed(1)+'" stroke="#8d97a0" stroke-width="'+(i%2?1.4:2)+'" stroke-linecap="round"/>';}
+  svg+='<path d="M50 14 L53.5 50 L50 86 L46.5 50 Z" fill="#6b7568" opacity=".85"/>';
+  svg+='<path d="M14 50 L50 46.5 L86 50 L50 53.5 Z" fill="#6b7568" opacity=".85"/>';
+  svg+='<text x="50" y="29" text-anchor="middle" font-family="Open Sans,sans-serif" font-weight="800" font-size="13" fill="#ffffff">N</text>';
+  svg+='<text x="74.5" y="53.5" text-anchor="middle" font-family="Open Sans,sans-serif" font-weight="800" font-size="11" fill="#c3ccbd">E</text>';
+  svg+='<text x="50" y="80.5" text-anchor="middle" font-family="Open Sans,sans-serif" font-weight="800" font-size="11" fill="#c3ccbd">S</text>';
+  svg+='<text x="25.5" y="53.5" text-anchor="middle" font-family="Open Sans,sans-serif" font-weight="800" font-size="11" fill="#c3ccbd">W</text>';
+  svg+='</svg>';
+  el.innerHTML=svg;}
+var cmpLastH=null;
+function updCompass(h){
+  try{
+    if(h==null||isNaN(h))return;cmpLastH=h;
+    var d=document.getElementById('cmpdial');if(d)d.style.transform='rotate('+(-h)+'deg)';
+    var de=document.getElementById('cmpdir');if(de)de.textContent=cmpDirName(h);
+    var w=document.getElementById('cmpw');if(w&&cmpOn())w.style.display='block';
+  }catch(e){}}
+buildCompassDial();
+var scEl=document.getElementById('setCompass');
+scEl.classList.toggle('on',cmpOn());
+scEl.onclick=function(){store.loc.compass=cmpOn()?false:true;saveLs('axpoc_map_v1',store);this.classList.toggle('on',cmpOn());if(!cmpOn())cmpHide();};
+
+/* ===== current street box ===== */
+var strName='',strBusy=false,strAt=0,strLat=null,strLng=null;
+function strShow(t){var e=document.getElementById('strb');if(!e)return;
+  if(!t){e.style.display='none';return;}
+  if(t!==strName){strName=t;e.textContent=t;}
+  e.style.display='block';}
+function streetFromPhoton(lat,lng,cb){
+  fetch('https://photon.komoot.io/reverse?lon='+lng+'&lat='+lat+'&limit=1').then(function(r){return r.json();}).then(function(j){
+    var p=j&&j.features&&j.features[0]&&j.features[0].properties;cb(p?(p.street||p.name||''):'');
+  }).catch(function(){cb('');});}
+function updStreet(lat,lng){
+  if(!spd.on){strShow('');return;}
+  var si=Math.max(0,(nav.si||0)-1);
+  var navName=(nav.on&&nav.steps&&nav.steps[si]&&nav.steps[si].name)?nav.steps[si].name:null;
+  if(navName){strShow(navName);return;}
+  var now=Date.now();
+  if(strLat==null||distM(strLat,strLng,lat,lng)>140||now-strAt>25000){
+    if(strBusy)return;strBusy=true;strAt=now;strLat=lat;strLng=lng;
+    streetFromPhoton(lat,lng,function(t){strBusy=false;if(t)strShow(t);});
+  }}
+
+/* ===== accounts on the map ===== */
+function apiPost(path,body,cb){
+  fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+  .then(function(r){return r.json().then(function(j){return{s:r.status,j:j};},function(){return{s:r.status,j:{error:'Unexpected response'}};});})
+  .then(function(o){cb(o.j,o.s);}).catch(function(){cb({error:'Network error, try again'});});}
+function displayName(){return (auth&&(auth.un||auth.name||(auth.email||'').split('@')[0]))||'you';}
+function saveAuthObj(){saveLs('axpoc_map_auth',auth);}
+var aModeCur='in';
+function aMode(m){
+  aModeCur=m;
+  document.getElementById('asT').textContent=m==='up'?'Create account':'Sign in';
+  document.getElementById('aGo').textContent=m==='up'?'Create account':'Sign in';
+  document.getElementById('aSignup').style.display=m==='up'?'block':'none';
+  document.getElementById('aSwitch').textContent=m==='up'?'Already have an account? Sign in':'New here? Create an account';
+  document.getElementById('aErr').style.display='none';}
+function openAsheet(){ssheet.style.display='none';aMode('in');document.getElementById('asheet').style.display='block';}
+document.getElementById('aSwitch').onclick=function(){aMode(aModeCur==='in'?'up':'in');};
+document.getElementById('aCancel').onclick=function(){document.getElementById('asheet').style.display='none';};
+function unCheckStat(inp,statEl){
+  var d=null;
+  inp.addEventListener('input',function(){
+    clearTimeout(d);var v=inp.value.trim();
+    if(!v){statEl.textContent='';statEl.style.color='#7d8878';return;}
+    d=setTimeout(function(){
+      apiPost('/api/uncheck',{un:v},function(j){
+        if(j&&j.ok&&j.available){statEl.textContent='@'+v+' is available';statEl.style.color='#b6ff2e';}
+        else{statEl.textContent=(j&&j.reason)?j.reason:('@'+v+' is taken');statEl.style.color='#ff8a8a';}
+      });
+    },450);});}
+unCheckStat(document.getElementById('aUn'),document.getElementById('aUnStat'));
+document.getElementById('aGo').onclick=function(){
+  var email=document.getElementById('aEmail').value.trim(),pw=document.getElementById('aPw').value;
+  var err=document.getElementById('aErr');err.style.display='none';
+  if(!email||!pw){err.textContent='Email and password are both needed.';err.style.display='block';return;}
+  var btn=this;btn.disabled=true;
+  if(aModeCur==='up'){
+    var body={email:email,password:pw,name:document.getElementById('aName').value.trim(),username:document.getElementById('aUn').value.trim()};
+    apiPost('/api/signup',body,function(j){
+      btn.disabled=false;
+      if(j&&j.ok){auth={token:j.token,email:j.email,name:j.name||'',un:j.un||''};saveAuthObj();
+        document.getElementById('asheet').style.display='none';renderAcct();renderAcctSet();
+        toast(j.un?('Welcome, @'+j.un):'Account created');}
+      else{err.textContent=(j&&j.error)||'Could not create the account.';err.style.display='block';}});
+  }else{
+    apiPost('/api/login',{email:email,password:pw},function(j){
+      btn.disabled=false;
+      if(j&&j.ok){auth={token:j.token,email:j.email,name:j.name||'',un:j.un||''};saveAuthObj();
+        document.getElementById('asheet').style.display='none';renderAcct();renderAcctSet();
+        toast(j.un?('Welcome back, @'+j.un):'Signed in');}
+      else{err.textContent=(j&&j.error)||'Could not sign in.';err.style.display='block';}});
+  }};
+function renderAcctSet(){
+  var b=document.getElementById('acctBody');if(!b)return;
+  if(auth&&auth.token){
+    b.innerHTML='<div style="padding:4px 2px 10px"><div style="font-weight:700;font-size:13.5px;color:#dfe5ea">'+(auth.un?'@'+auth.un:(auth.name||'Signed in'))+'</div><div style="color:#8d97a0;font-size:11.5px;margin-top:2px;word-break:break-all">'+auth.email+'</div></div>'+
+      '<div class="setrow">Username<button class="des" id="unEdit">Change</button></div>'+
+      '<div id="unPanel" style="display:none;padding:4px 0 8px">'+
+      '<input class="inp" id="unInp" maxlength="20" autocomplete="off" style="margin:6px 0 4px"/>'+
+      '<div id="unStat" style="font-size:11.5px;color:#7d8878;margin:0 2px 6px"></div>'+
+      '<div class="srow2"><button class="des" id="unSave">Save username</button><button class="des" id="unX">Cancel</button></div></div>'+
+      '<div class="srow2" style="margin-top:10px"><button class="des" id="aOut">Sign out</button></div>';
+    document.getElementById('unEdit').onclick=function(){var pn=document.getElementById('unPanel');pn.style.display='block';var i2=document.getElementById('unInp');i2.value=auth.un||'';unCheckStat(i2,document.getElementById('unStat'));};
+    document.getElementById('unX').onclick=function(){document.getElementById('unPanel').style.display='none';};
+    document.getElementById('unSave').onclick=function(){
+      var v=document.getElementById('unInp').value.trim();
+      var st=document.getElementById('unStat');
+      if(!v){st.textContent='Type a username first';st.style.color='#ff8a8a';return;}
+      apiPost('/api/un',{token:auth.token,un:v},function(j){
+        if(j&&j.ok){auth.un=j.un;saveAuthObj();document.getElementById('unPanel').style.display='none';renderAcctSet();renderAcct();toast('Username is now @'+j.un);}
+        else{st.textContent=(j&&j.error)||'Could not change it';st.style.color='#ff8a8a';}});};
+    document.getElementById('aOut').onclick=function(){
+      apiPost('/api/signout',{token:auth.token},function(){auth=null;saveAuthObj();renderAcctSet();renderAcct();toast('Signed out');});};
+  }else{
+    b.innerHTML='<div style="color:#8d97a0;font-size:12px;padding:2px 2px 10px">Sign in so your reports carry your username and sync across devices.</div>'+
+      '<div class="srow2"><button class="des" id="asOpen">Sign in or create account</button></div>';
+    document.getElementById('asOpen').onclick=openAsheet;
+  }}
+renderAcctSet();
+if(auth&&auth.token){apiPost('/api/me',{token:auth.token},function(j){
+  if(j&&j.ok){auth.un=j.un||auth.un||'';auth.name=j.name||auth.name||'';saveAuthObj();}
+  else{auth=null;saveAuthObj();}
+  renderAcct();renderAcctSet();});}
+
+/* ===== settings sections (accordion) ===== */
+document.querySelectorAll('#ssheet .sech').forEach(function(h){h.onclick=function(){h.parentNode.classList.toggle('open');};});
+
+/* ===== search enhancements: icons, kind labels, recents, keyboard ===== */
+var recents=loadLs('pxth_recents',[]);
+function pushRecent(it){if(!it||!it.main)return;recents=recents.filter(function(r){return r.main!==it.main;});recents.unshift({main:it.main,sub:it.sub||'',lat:it.lat,lon:it.lon,ic:it.ic,kd:it.kd});if(recents.length>6)recents=recents.slice(0,6);saveLs('pxth_recents',recents);}
+function resRow(it,first){
+  var row=document.createElement('div');row.className='res';if(first)row.setAttribute('data-f','1');
+  var ic=it.ic||'\u2315';
+  row.innerHTML='<div class="ric">'+ic+'</div><div class="rmain"><div>'+it.main+'</div><div class="d">'+(it.sub||'')+'</div>'+(it.kd?'<div class="rk">'+it.kd+'</div>':'')+'</div>';
+  row.onclick=function(){pushRecent(it);sIn.value=it.main;sRes.style.display='none';sIn.blur();openPlaceCard({lat:it.lat,lon:it.lon,name:it.main,sub:it.sub});};
+  return row;}
+function showRecents(){
+  if(!recents.length)return;
+  sRes.innerHTML='';
+  recents.forEach(function(it,i){var r2=it;r2.kd='Recent';r2.ic='\u21ba';sRes.appendChild(resRow(r2,i===0));});
+  sRes.style.display='block';}
 /* CDOT road conditions: red = closed, orange = impacted/traffic */
 var cdotFeeds=['https://services1.arcgis.com/2yz3jQTG5UkbZBase/arcgis/rest/services/RoadConditions/FeatureServer/0/query?where=1%3D1&f=geojson&outFields=*','https://maps.codot.gov/api/roadconditions'];
 function cdotKind(p){var s='';try{['status','roadConditionStatus','roadStatus','eventStatus','condition','classification','eventClassification','alertLevel','severity'].forEach(function(k){if(p&&p[k])s=String(p[k]);});}catch(e){}s=(s||JSON.stringify(p||{})).toLowerCase();return (s.indexOf('clos')>-1||s.indexOf('block')>-1||s.indexOf('shut')>-1)?'closed':'impacted';}
