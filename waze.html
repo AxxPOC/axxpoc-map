@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>AXXPOC Map · Waze-style preview</title>
+<title>pxth</title>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
 <style>
 html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-ui,Roboto,sans-serif;color:#e8edf2}
@@ -49,19 +49,54 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .maplibregl-ctrl-group button{background:#1c2126!important}
 .maplibregl-ctrl-attrib{background:rgba(23,27,31,.8)!important;color:#6b7568!important;font-size:9.5px}
 .maplibregl-ctrl-attrib a{color:#8a9587!important}
+#burger{width:44px;height:44px;flex:0 0 44px;margin-top:1px;background:rgba(26,31,36,.95);border:1px solid #333a41;
+  border-radius:12px;color:#e8edf2;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#drawer{position:absolute;top:0;bottom:0;left:0;width:290px;max-width:82vw;z-index:25;background:#1a1f24;
+  border-right:1px solid #333a41;transform:translateX(-102%);transition:transform .22s ease;display:flex;flex-direction:column;
+  box-shadow:6px 0 24px rgba(0,0,0,.5)}
+#drawer.open{transform:translateX(0)}
+#scrim{position:absolute;inset:0;z-index:24;background:rgba(0,0,0,.35);display:none}
+#acct{padding:18px 16px 14px;border-bottom:1px solid #262c31;display:flex;align-items:center;gap:12px}
+#avtar{width:42px;height:42px;border-radius:50%;background:#e8890c;color:#171b1f;font-weight:800;font-size:18px;
+  display:flex;align-items:center;justify-content:center;flex:0 0 42px}
+#acct .nm{font-weight:700;font-size:14px}
+#acct .em{color:#8d97a0;font-size:11.5px;margin-top:2px;word-break:break-all}
+#dbody{flex:1;overflow-y:auto;padding:12px}
+.ditem{display:flex;align-items:center;gap:11px;padding:12px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;color:#dfe5ea}
+.ditem:hover{background:#23282e}
+.ditem .ic{width:22px;text-align:center;color:#c3ccbd}
+#tripList{margin-top:6px}
+.trip{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;background:#20262b;margin:4px 0;cursor:pointer;font-size:12.5px}
+.trip .tm{color:#8d97a0;font-size:10.5px}
+.trip .dx{margin-left:auto;color:#7d8878;cursor:pointer;padding:2px 6px}
+#dftr{padding:12px 16px;border-top:1px solid #262c31}
+.sheet2{position:absolute;left:0;right:0;bottom:0;z-index:26;display:none;background:#1c2126;border-top:1px solid #333a41;
+  border-radius:16px 16px 0 0;padding:16px 14px 20px;box-shadow:0 -8px 30px rgba(0,0,0,.55)}
+.sheet2 h3{margin:0 0 12px;font-size:13.5px;color:#c3ccbd;font-weight:700}
+.sheet2 .inp{width:100%;box-sizing:border-box;background:#23282e;border:1px solid #333a41;border-radius:10px;
+  padding:11px;color:#e8edf2;font-size:13.5px;font-family:inherit;outline:none;margin-bottom:10px}
+.srow2{display:flex;gap:8px}
+.srow2 button{flex:1;border-radius:10px;padding:11px;font-weight:700;font-size:13px;border:1px solid #333a41;
+  background:#23282e;color:#dfe5ea;cursor:pointer;font-family:inherit}
+.setrow{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;font-size:13.5px}
+.sw2{width:44px;height:24px;border-radius:12px;background:#3a4046;position:relative;cursor:pointer;transition:background .15s}
+.sw2.on{background:#4f8a1e}
+.sw2:after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw2.on:after{left:22px}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div id="topbar">
-  <div id="swrap">
+<div id="topbar" style="display:flex;gap:8px;align-items:flex-start">
+  <button id="burger" title="Menu" aria-label="Menu">&#9776;</button>
+  <div id="swrap" style="flex:1">
     <span id="sicon">⌕</span>
     <input id="search" type="text" placeholder="Search address or business" autocomplete="off"/>
     <button id="sx" title="Clear">✕</button>
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>AXXPOC</b> map preview v0.2 — own tiles · search · routing · reports</div>
+<div id="chip"><b>PXTH</b> — preview v0.3 · own tiles · search · routing · reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard">+</button>
 <div id="sheet">
@@ -69,6 +104,27 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   <div id="tgrid"></div>
   <input id="note" type="text" placeholder="Note (optional)"/>
   <div id="srow"><button id="cancelb">Cancel</button><button id="place">Place report</button></div>
+</div>
+<div id="scrim"></div>
+<div id="drawer">
+  <div id="acct"></div>
+  <div id="dbody">
+    <div class="ditem" id="miTrip"><span class="ic">&#128506;</span>Plan a trip</div>
+    <div id="tripList"></div>
+  </div>
+  <div id="dftr"><div class="ditem" id="miSet"><span class="ic">&#9881;</span>Settings</div></div>
+</div>
+<div class="sheet2" id="tsheet">
+  <h3>Plan a trip</h3>
+  <input class="inp" id="tdest" type="text" placeholder="Where are you headed?"/>
+  <input class="inp" id="twhen" type="datetime-local"/>
+  <div class="srow2"><button id="tcancel">Cancel</button><button id="tsave">Save trip</button></div>
+</div>
+<div class="sheet2" id="ssheet">
+  <h3>Settings</h3>
+  <div class="setrow">Street and place labels<div class="sw2 on" id="setLabels"></div></div>
+  <div class="setrow">Show reports<div class="sw2 on" id="setReports"></div></div>
+  <div class="srow2" style="margin-top:10px"><button id="sclose">Done</button></div>
 </div>
 <div id="toast"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -199,6 +255,66 @@ document.getElementById('place').onclick=function(){
   sheet.style.display='none';document.getElementById('note').value='';picked=null;
   Array.prototype.forEach.call(tg.children,function(c){c.classList.remove('on');});
   renderBlips();toast('Report placed — thanks for keeping the map honest');
+};
+/* drawer */
+var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
+document.getElementById('burger').onclick=function(){drawer.classList.add('open');scrim.style.display='block';renderAcct();};
+scrim.onclick=function(){drawer.classList.remove('open');scrim.style.display='none';};
+function renderAcct(){
+  var a=document.getElementById('acct');
+  if(auth&&auth.token){
+    var ini=(auth.name||auth.email||'?').charAt(0).toUpperCase();
+    a.innerHTML='<div id="avtar">'+ini+'</div><div><div class="nm">'+(auth.name||auth.email.split('@')[0])+'</div><div class="em">'+auth.email+'</div></div>';
+  } else {
+    a.innerHTML='<div id="avtar">?</div><div style="flex:1"><div class="nm">Not signed in</div><div class="em">Your reports sync across devices when you sign in</div></div>';
+  }
+}
+/* plan a trip */
+var trips=loadLs('pxth_trips',[]);
+var tsheet=document.getElementById('tsheet'),ssheet=document.getElementById('ssheet');
+document.getElementById('miTrip').onclick=function(){drawer.classList.remove('open');scrim.style.display='none';tsheet.style.display='block';};
+document.getElementById('tcancel').onclick=function(){tsheet.style.display='none';};
+document.getElementById('tsave').onclick=function(){
+  var q=document.getElementById('tdest').value.trim(),when=document.getElementById('twhen').value;
+  if(!q){toast('Type a destination first');return;}
+  fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&bbox=-105.4%2C38.3%2C-104.1%2C39.5')
+  .then(function(r){return r.json();}).then(function(j){
+    if(!j.features||!j.features.length){toast('Could not find that place');return;}
+    var c=j.features[0].geometry.coordinates,p=j.features[0].properties;
+    trips.push({name:p.name||q,when:when,lat:c[1],lng:c[0],ts:Date.now()});
+    if(trips.length>20)trips=trips.slice(-20);
+    saveLs('pxth_trips',trips);renderTrips();
+    tsheet.style.display='none';document.getElementById('tdest').value='';
+    toast('Trip saved'+(when?' for '+when.replace('T',' at '):''));
+  }).catch(function(){toast('Could not find that place');});
+};
+function renderTrips(){
+  var el=document.getElementById('tripList');el.innerHTML='';
+  trips.forEach(function(t,i){
+    var d=document.createElement('div');d.className='trip';
+    var tm=new Date(t.when).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    d.innerHTML='<span>'+(t.name.length>26?t.name.slice(0,26)+'…':t.name)+'</span><span class="tm">'+(t.when?tm:'')+'</span><span class="dx">&#10005;</span>';
+    d.onclick=function(ev){
+      if(ev.target.className==='dx'){trips.splice(i,1);saveLs('pxth_trips',trips);renderTrips();return;}
+      routeTo({lat:t.lat,lon:t.lng});drawer.classList.remove('open');scrim.style.display='none';
+    };
+    el.appendChild(d);
+  });
+}
+renderTrips();
+/* settings */
+var labelsOn=true,reportsOn=true;
+document.getElementById('miSet').onclick=function(){drawer.classList.remove('open');scrim.style.display='none';ssheet.style.display='block';};
+document.getElementById('sclose').onclick=function(){ssheet.style.display='none';};
+document.getElementById('setLabels').onclick=function(){
+  labelsOn=!labelsOn;this.classList.toggle('on',labelsOn);
+  ['road-label','road-label-major','place-city','place-town','place-suburb','place-state'].forEach(function(id){
+    if(map.getLayer(id))map.setLayoutProperty(id,'visibility',labelsOn?'visible':'none');
+  });
+};
+document.getElementById('setReports').onclick=function(){
+  reportsOn=!reportsOn;this.classList.toggle('on',reportsOn);
+  if(reportsOn){renderBlips();}else{document.querySelectorAll('.maplibregl-marker').forEach(function(m){m.remove();});}
 };
 var toastT=null;
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
