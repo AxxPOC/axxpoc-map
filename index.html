@@ -255,6 +255,7 @@ function markerFor(r){
 
 /* ===== map ===== */
 var map=L.map('mapdiv',{zoomControl:true}).setView(CENTER,12);
+window.__axxmap=map;
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{
   maxZoom:19,attribution:'Tiles &copy; Esri'
 }).addTo(map);
@@ -691,7 +692,7 @@ loadComm();
   var P=new URLSearchParams(location.search);
   if(P.get('embed')!=='dispatcher')return;
   try{var sb=document.getElementById('sidebar');if(sb)sb.style.display='none';}catch(e){}
-  var TOK=null,timer=null,grp=L.layerGroup().addTo(map);
+  var TOK=null,timer=null,gm=window.__axxmap;if(!gm)return;var grp=L.layerGroup().addTo(gm);
   var COL={available:'#9adb0a',enroute:'#4aa3ff',onscene:'#ffb020',unavailable:'#8a93a6',offduty:'#566072'};
   function draw(us){
     grp.clearLayers();
