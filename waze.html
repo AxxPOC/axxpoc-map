@@ -224,7 +224,7 @@ var store=loadLs('axpoc_map_v1',{reports:[],cleared:{}}), auth=loadLs('axpoc_map
 var proto=new pmtiles.Protocol({metadata:true});
 maplibregl.addProtocol('pmtiles',proto.tile);
 var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:5,maxZoom:16.5,attributionControl:false});
-map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
+map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');try{var _att=document.querySelector('.maplibregl-ctrl-attrib');if(_att){_att.classList.remove('maplibregl-compact-show');_att.removeAttribute('open');}}catch(e){}
 map.addControl(new maplibregl.NavigationControl(),'bottom-right');
 var geo=new maplibregl.GeolocateControl({trackUserLocation:true});
 map.addControl(geo,'bottom-right');
@@ -328,13 +328,13 @@ sIn.addEventListener('input',function(){
         if(!main)return;
         var row=document.createElement('div');row.className='res';
         row.innerHTML='<div>'+main+'</div><div class="d">'+sub+'</div>';
-        row.onclick=function(){sRes.style.display='none';sIn.blur();routeTo({lat:c[1],lon:c[0],name:main});};
+        row.onclick=function(){sIn.value=main;sRes.style.display='none';sIn.blur();routeTo({lat:c[1],lon:c[0],name:main});};
         sRes.appendChild(row);
       });
       if(!sRes.children.length)sRes.innerHTML='<div class="res" style="color:#7d8878">No matches</div>';
       sRes.style.display='block';
     }).catch(function(){sRes.innerHTML='<div class="res" style="color:#7d8878">Search failed, try again</div>';sRes.style.display='block';});
-  },700);
+  },350);
 });
 sx.onclick=function(){sIn.value='';sx.style.display='none';sRes.style.display='none';clearRoute();};
 document.body.addEventListener('click',function(e){if(!document.getElementById('swrap').contains(e.target))sRes.style.display='none';});
@@ -518,7 +518,7 @@ function speak(t){if(!t)return;
 function buildVoiceChips(){
   var row=document.getElementById('voicerow');if(!row||!window.speechSynthesis)return;
   var vs=speechSynthesis.getVoices().filter(function(v){return (v.lang||'').toLowerCase().indexOf('en')===0;});
-  var seen={},opts=[{uri:'',name:'Auto'}];vs.forEach(function(v){var n=v.name.replace(/ \(.*\)$/,'');if(seen[n])return;seen[n]=1;if(opts.length<7)opts.push({uri:v.voiceURI,name:n});});
+  var byName={};vs.forEach(function(v){var n=v.name.replace(/ \(.*\)$/,'');if(n&&byName[n]==null)byName[n]=v;});var CUR=['Samantha','Alex','Daniel','Aaron','Karen','Moira','Tessa','Fiona','Google US English','Google UK English Male','Google UK English Female','Microsoft Aria','Microsoft Davis'],used={},opts=[{uri:'',name:'Auto'}];CUR.forEach(function(cn){if(opts.length>=9)return;var v=byName[cn];if(v&&!used[cn]){used[cn]=1;opts.push({uri:v.voiceURI,name:cn});}});if(opts.length<4){var WEIRD=/bad news|good news|bells|bubbles|bahh|albert|organ|superstar|trinoid|whisper|wobble|jester|grandma|grandpa|boo|sandstorm|eddy|flo|rocko|shelley|junior|kathy|agnes|fred|deranged|hysterical|cellos/i;vs.forEach(function(v){var n=v.name.replace(/ \(.*\)$/,'');if(WEIRD.test(n)||used[n])return;used[n]=1;if(opts.length<7)opts.push({uri:v.voiceURI,name:n});});}
   row.innerHTML='';
   opts.forEach(function(op){var b=document.createElement('button');b.className='des'+((op.uri||'')===(voicePick||'')?' on':'');b.textContent=op.name;b.setAttribute('data-uri',op.uri);
     b.onclick=function(){voicePick=op.uri;saveLs('pxth_voice',voicePick);row.querySelectorAll('.des').forEach(function(x){x.classList.toggle('on',x===b);});speak('Navigation voice set');};
