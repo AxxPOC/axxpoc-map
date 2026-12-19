@@ -524,7 +524,7 @@ function renderBlips(){
 }
 function addMarker(r){
   var m=new maplibregl.Marker({element:elFor(r.type),anchor:TYPES[r.type].img?'bottom':'center'}).setLngLat([r.lng,r.lat]).addTo(map);
-  var who=r.by||(r._src==='comm'?'community':(auth&&(auth.name||auth.email)?(auth.name||auth.email.split('@')[0]):'you'));
+  var who=r.by||(r._src==='comm'?'community':(auth&&(auth.un||auth.name||auth.email)?(auth.un||auth.name||auth.email.split('@')[0]):'Guest'));
   var when=ago(r.ts);
   var likes=loadLs('axpoc_map_likes',{});
   var n=(likes[r.id]||0)+(r.likes||0);
@@ -837,7 +837,7 @@ function apiPost(path,body,cb){
   fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})
   .then(function(r){return r.json().then(function(j){return{s:r.status,j:j};},function(){return{s:r.status,j:{error:'Unexpected response'}};});})
   .then(function(o){cb(o.j,o.s);}).catch(function(){cb({error:'Network error, try again'});});}
-function displayName(){return (auth&&(auth.un||auth.name||(auth.email||'').split('@')[0]))||'you';}
+function displayName(){return (auth&&(auth.un||auth.name||(auth.email||'').split('@')[0]))||'Guest';}
 function saveAuthObj(){saveLs('axpoc_map_auth',auth);}
 var aModeCur='in';
 function aMode(m){
