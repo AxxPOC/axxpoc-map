@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AXXPOC Map · Waze-style preview</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<style>
+html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-ui,Roboto,sans-serif}
+#map{position:absolute;inset:0}
+#chip{position:absolute;top:10px;left:10px;z-index:9;background:rgba(23,27,31,.92);border:1px solid #2c3238;
+  color:#c3ccbd;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:600;letter-spacing:.4px}
+#chip b{color:#9ADB0A}
+.maplibregl-ctrl-group{background:#1c2126!important}
+.maplibregl-ctrl-group button{background:#1c2126!important;border-color:#2c3238!important}
+.maplibregl-ctrl-attrib{background:rgba(23,27,31,.8)!important;color:#6b7568!important;font-size:9.5px}
+.maplibregl-ctrl-attrib a{color:#8a9587!important}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="chip"><b>AXXPOC</b> map preview v0.1 — own tiles, Waze-style dark</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js"></script>
+<script>
+const proto = new pmtiles.Protocol({metadata:true});
+maplibregl.addProtocol('pmtiles', proto.tile);
+const map = new maplibregl.Map({
+  container:'map', style:'style.json',
+  center:[-104.821,38.865], zoom:12.3, minZoom:5, maxZoom:16.5,
+  attributionControl:{compact:true}
+});
+map.addControl(new maplibregl.NavigationControl(),'bottom-right');
+map.addControl(new maplibregl.GeolocateControl({trackUserLocation:true}),'bottom-right');
+map.on('error',e=>console.warn(e && e.error));
+</script>
+</body>
+</html>
