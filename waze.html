@@ -37,6 +37,8 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   background:transparent;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.5);
   display:flex;align-items:center;justify-content:center;line-height:1}
 #fab img{width:100%;height:100%;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
+#askm{position:fixed;inset:0;z-index:60;display:none;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center}
+#askm .dcard{width:100%;max-width:520px;background:#1c2126;border-radius:16px 16px 0 0;padding:18px 20px 22px;color:#e8edf2}
 #dlm{position:fixed;inset:0;z-index:60;display:none;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center}
 #dlm .dcard{width:100%;max-width:520px;background:#1c2126;border-radius:16px 16px 0 0;padding:18px 20px 22px;color:#e8edf2}
 #dlm h3{margin:0 0 4px}
@@ -149,18 +151,55 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   <div class="srow2" style="margin-top:10px"><button id="sclose">Done</button></div>
 </div>
 <div id="toast"></div>
+<div id="dlm">
+  <div class="dcard">
+    <h3>Get the pxth app</h3>
+    <p class="dsub">Install it as a real app on your home screen.</p>
+    <p class="dlab">iPhone (Safari)</p>
+    <ol>
+      <li>Open <b>map.axxpoc.com/waze.html</b> in <b>Safari</b> (not Chrome or another browser).</li>
+      <li>Tap the <b>Share</b> button, the square with the arrow pointing up, at the bottom of the screen.</li>
+      <li>Scroll down the list and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b> in the top right. pxth shows up with the app logo and opens fullscreen.</li>
+    </ol>
+    <p class="dlab">Android (Chrome)</p>
+    <ol>
+      <li>Open this page in Chrome.</li>
+      <li>Tap the three-dot menu and choose <b>Add to Home screen</b>, then <b>Install</b>.</li>
+    </ol>
+    <button id="dlx" title="Close">Done</button>
+  </div>
+
+<div id="askm">
+  <div class="dcard">
+    <h3>Still there?</h3>
+    <p class="dsub">You're approaching a report on your route.</p>
+    <p id="asklbl" style="font-weight:800;font-size:16px;color:#b6ff2e;margin:8px 0 2px"></p>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button id="asky" style="flex:1;background:#b6ff2e;color:#171b1f;border:0;border-radius:10px;padding:12px;font-weight:800;font-size:15px;cursor:pointer">Yes, still there</button>
+      <button id="askn" style="flex:1;background:#2a3138;color:#e8edf2;border:0;border-radius:10px;padding:12px;font-weight:800;font-size:15px;cursor:pointer">No, it's gone</button>
+    </div>
+  </div>
+</div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js"></script>
 <script>
 var API='https://axx-express-pay.jacobuslucasbrandt.workers.dev';
 var TYPES={
-  accident:{label:'Crash',color:'#ff5252'},
+  accident:{label:'Crash',color:'#ff5252',img:'pxth-crash-96.png'},
   road_object:{label:'Object in road',color:'#ffa64d'},
   lane_closure:{label:'Lane closure',color:'#ffd24d'},
-  police:{label:'Police activity',color:'#4da6ff'},
-  disabled_vehicle:{label:'Disabled vehicle',color:'#ffe066'},
+  police:{label:'Police activity',color:'#4da6ff',img:'pxth-cop-96.png'},
+  disabled_vehicle:{label:'Stranded vehicle',color:'#ffe066',img:'pxth-strand-96.png'},
+  construction:{label:'Construction zone',color:'#ff8a3d',img:'pxth-constr-96.png'},
   hazard:{label:'Other hazard',color:'#b366ff'}
 };
+function ago(ts){try{ts=+ts;if(!ts)return '';var d=Date.now()-ts;if(d<0)d=0;
+  if(d<60000)return 'just now';var m=d/60000;if(m<60)return Math.floor(m)+' min ago';
+  var h=m/60;if(h<24)return Math.floor(h)+' hr ago';var dd=h/24;if(dd<7)return Math.floor(dd)+'d ago';
+  return new Date(ts).toLocaleDateString();}catch(e){return '';}}
+function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(d-b)*r,y=(c-a)*r,h=Math.sin(x/2);
+  var v=h*h+Math.cos(a*r)*Math.cos(c*r)*h*h;return 2*R*Math.asin(Math.sqrt(v));}
 function loadLs(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
 function saveLs(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var store=loadLs('axpoc_map_v1',{reports:[],cleared:{}}), auth=loadLs('axpoc_map_auth',null), comm={blips:[]};
@@ -168,11 +207,13 @@ var proto=new pmtiles.Protocol({metadata:true});
 maplibregl.addProtocol('pmtiles',proto.tile);
 var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:5,maxZoom:16.5,attributionControl:{compact:true}});
 map.addControl(new maplibregl.NavigationControl(),'bottom-right');
-map.addControl(new maplibregl.GeolocateControl({trackUserLocation:true}),'bottom-right');
+var geo=new maplibregl.GeolocateControl({trackUserLocation:true});
+map.addControl(geo,'bottom-right');
 
 /* markers */
 var mk=new maplibregl.Marker();
 function elFor(type){var d=document.createElement('div');
+  if(TYPES[type].img){d.style.cssText='width:30px;height:30px;background:url('+TYPES[type].img+') center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))';return d;}
   d.style.cssText='width:16px;height:16px;border-radius:50%;background:'+TYPES[type].color+';border:2px solid #12161a;box-shadow:0 0 6px rgba(0,0,0,.6)';
   return d;}
 function renderBlips(){
@@ -181,15 +222,29 @@ function renderBlips(){
   comm.blips.forEach(function(b){if(store.cleared[b.id])return;if(seen[b.id])return;seen[b.id]=1;addMarker(Object.assign({local:false},b));});
 }
 function addMarker(r){
-  var m=new maplibregl.Marker({element:elFor(r.type)}).setLngLat([r.lng,r.lat]).addTo(map);
-  var p=new maplibregl.Popup({offset:14,maxWidth:'240px'})
+  var m=new maplibregl.Marker({element:elFor(r.type),anchor:TYPES[r.type].img?'bottom':'center'}).setLngLat([r.lng,r.lat]).addTo(map);
+  var who=r.by||(r._src==='comm'?'community':(auth&&(auth.name||auth.email)?(auth.name||auth.email.split('@')[0]):'you'));
+  var when=ago(r.ts);
+  var likes=loadLs('axpoc_map_likes',{});
+  var n=(likes[r.id]||0)+(r.likes||0);
+  var p=new maplibregl.Popup({offset:14,maxWidth:'260px'})
     .setHTML('<div style="font-weight:700;color:#fff;font-size:13px">'+TYPES[r.type].label+'</div>'+
       (r.note?'<div style="color:#c3ccbd;font-size:12px;margin-top:3px">'+r.note+'</div>':'')+
-      '<div style="color:#7d8878;font-size:10.5px;margin-top:5px">'+(r._src==='comm'?'community':'your report')+' · <a href="#" id="clr'+r.id+'" style="color:#ff8a8a;text-decoration:none">clear</a></div>');
+      '<div style="color:#7d8878;font-size:10.5px;margin-top:5px">by '+who+' &middot; '+when+
+      ' &middot; <a href="#" id="lk'+r.id+'" style="color:#b6ff2e;text-decoration:none">&#128077; <span id="lkn'+r.id+'">'+n+'</span></a>'+
+      ' &middot; <a href="#" id="clr'+r.id+'" style="color:#ff8a8a;text-decoration:none">clear</a></div>');
   m.setPopup(p);
   m.getElement().addEventListener('click',function(){
-    setTimeout(function(){var a=document.getElementById('clr'+r.id);
-      if(a)a.onclick=function(ev){ev.preventDefault();store.cleared[r.id]=Date.now();saveLs('axpoc_map_v1',store);m.remove();};},50);
+    setTimeout(function(){
+      var a=document.getElementById('clr'+r.id);
+      if(a)a.onclick=function(ev){ev.preventDefault();store.cleared[r.id]=Date.now();saveLs('axpoc_map_v1',store);m.remove();};
+      var l=document.getElementById('lk'+r.id);
+      if(l)l.onclick=function(ev){ev.preventDefault();
+        if(store.liked&&store.liked[r.id]){toast('You already liked this one');return;}
+        store.liked=store.liked||{};store.liked[r.id]=1;saveLs('axpoc_map_v1',store);
+        var c=document.getElementById('lkn'+r.id);if(c)c.innerHTML=(+c.innerHTML||0)+1;
+        toast('Liked');};
+    },50);
   });
 }
 /* community blips read (read-only) */
@@ -197,6 +252,43 @@ fetch(API+'/api/map/blips').then(function(r){return r.json();}).then(function(j)
   if(j&&Array.isArray(j.blips)){comm.blips=j.blips;renderBlips();}
 }).catch(function(){});
 map.on('load',renderBlips);
+
+/* driver approach: ask if a nearby report is still there */
+var markersById={};
+var _addMarker=addMarker;
+addMarker=function(r){var m=_addMarker(r);markersById[r.id]=m;return m;};
+var ASK_R=400, COOL=30*60*1000;
+store.asked=store.asked||{};store.likes2=store.likes2||{};
+function maybeAsk(pos){
+  var la=pos.coords.latitude,lo=pos.coords.longitude;
+  var all=store.reports.concat(comm.blips);
+  for(var i=0;i<all.length;i++){var r=all[i];
+    if(store.cleared[r.id])continue;
+    if(!r.lat||!r.lng)continue;
+    if(store.asked[r.id]&&Date.now()-store.asked[r.id]<COOL)continue;
+    if(distM(la,lo,r.lat,r.lng)<ASK_R){
+      store.asked[r.id]=Date.now();saveLs('axpoc_map_v1',store);
+      var el=document.getElementById('asklbl');
+      if(el)el.textContent=TYPES[r.type]?TYPES[r.type].label:'Report';
+      askTarget=r;document.getElementById('askm').style.display='flex';
+      return;
+    }
+  }
+}
+var askTarget=null;
+document.getElementById('asky').onclick=function(){
+  document.getElementById('askm').style.display='none';
+  if(!askTarget)return;var L=loadLs('axpoc_map_likes',{});L[askTarget.id]=(L[askTarget.id]||0)+1;saveLs('axpoc_map_likes',L);
+  store.liked=store.liked||{};store.liked[askTarget.id]=1;saveLs('axpoc_map_v1',store);
+  askTarget=null;toast('Thanks, kept it live and liked it for you');
+};
+document.getElementById('askn').onclick=function(){
+  document.getElementById('askm').style.display='none';
+  if(!askTarget)return;store.cleared[askTarget.id]=Date.now();saveLs('axpoc_map_v1',store);
+  if(markersById[askTarget.id]){markersById[askTarget.id].remove();delete markersById[askTarget.id];}
+  askTarget=null;toast('Removed from the map');
+};
+geo.on('geolocate',maybeAsk);
 
 /* search + routing */
 var sIn=document.getElementById('search'),sRes=document.getElementById('sres'),sx=document.getElementById('sx'),deb=null;
@@ -266,7 +358,7 @@ var fab=document.getElementById('fab'),sheet=document.getElementById('sheet'),pi
 var tg=document.getElementById('tgrid');
 Object.keys(TYPES).forEach(function(t){
   var b=document.createElement('button');b.className='tb';b.dataset.t=t;
-  b.innerHTML='<span class="sw" style="background:'+TYPES[t].color+'"></span>'+TYPES[t].label;
+  b.innerHTML=TYPES[t].img?'<span class="sw" style="background:url('+TYPES[t].img+') center/contain no-repeat;width:22px;height:26px"></span>'+TYPES[t].label:'<span class="sw" style="background:'+TYPES[t].color+'"></span>'+TYPES[t].label;
   b.onclick=function(){picked=t;Array.prototype.forEach.call(tg.children,function(c){c.classList.toggle('on',c.dataset.t===t);});};
   tg.appendChild(b);
 });
@@ -347,24 +439,6 @@ var toastT=null;
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
   clearTimeout(toastT);toastT=setTimeout(function(){t.style.display='none';},2600);}
 </script>
-<div id="dlm">
-  <div class="dcard">
-    <h3>Get the pxth app</h3>
-    <p class="dsub">Install it as a real app on your home screen.</p>
-    <p class="dlab">iPhone (Safari)</p>
-    <ol>
-      <li>Open <b>map.axxpoc.com/waze.html</b> in <b>Safari</b> (not Chrome or another browser).</li>
-      <li>Tap the <b>Share</b> button, the square with the arrow pointing up, at the bottom of the screen.</li>
-      <li>Scroll down the list and tap <b>Add to Home Screen</b>.</li>
-      <li>Tap <b>Add</b> in the top right. pxth shows up with the app logo and opens fullscreen.</li>
-    </ol>
-    <p class="dlab">Android (Chrome)</p>
-    <ol>
-      <li>Open this page in Chrome.</li>
-      <li>Tap the three-dot menu and choose <b>Add to Home screen</b>, then <b>Install</b>.</li>
-    </ol>
-    <button id="dlx" title="Close">Done</button>
-  </div>
-</div>
+
 </body>
 </html>
