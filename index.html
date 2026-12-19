@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <script>document.addEventListener('gesturestart',function(e){e.preventDefault();});document.addEventListener('gesturechange',function(e){e.preventDefault();});</script>
 <title>pxth</title>
 <link rel="icon" type="image/png" href="favicon-32.png"/>
@@ -14,9 +14,10 @@
 <meta name="theme-color" content="#0b0f14"/>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
 <style>
-html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-ui,Roboto,sans-serif;color:#e8edf2}
+html,body{margin:0;height:100%;height:100dvh;background:#171b1f;font-family:'Segoe UI',system-ui,Roboto,sans-serif;color:#e8edf2}
 #map{position:absolute;inset:0}
-#topbar{position:absolute;top:0;left:0;right:0;z-index:10;padding:10px 12px 0}
+@supports (height:100dvh){html,body{height:100dvh}}
+#topbar{position:absolute;top:0;left:0;right:0;z-index:10;padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 0 calc(12px + env(safe-area-inset-left,0px))}
 #swrap{position:relative}
 #search{width:100%;box-sizing:border-box;background:rgba(26,31,36,.95);border:1px solid #333a41;border-radius:12px;
   padding:12px 40px 12px 38px;color:#e8edf2;font-size:15px;font-family:inherit;outline:none;box-shadow:0 4px 14px rgba(0,0,0,.45)}
@@ -28,11 +29,11 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   overflow:hidden;display:none;box-shadow:0 8px 22px rgba(0,0,0,.5);max-height:290px;overflow-y:auto}
 .res .d{color:#8d97a0;font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chip{position:absolute;top:58px;left:12px;z-index:9;background:rgba(23,27,31,.92);border:1px solid #2c3238;
-  color:#c3ccbd;border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:600;letter-spacing:.4px;max-width:70vw}
+  color:#c3ccbd;border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:600;letter-spacing:.4px;max-width:70vw;display:none}
 #chip b{color:#9ADB0A}
 #routechip{position:absolute;top:110px;left:12px;z-index:9;display:none;background:#1c2126;border:1px solid #2f5a75;
   color:#bfe3ff;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-#fab{position:absolute;right:14px;bottom:24px;z-index:10;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;
+#fab{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:10;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;
   background:transparent;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.5);
   display:flex;align-items:center;justify-content:center;line-height:1}
 #fab img{width:100%;height:100%;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
@@ -60,16 +61,16 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 #srow button{flex:1;border-radius:10px;padding:11px;font-weight:700;font-size:13px;border:1px solid #333a41;
   background:#23282e;color:#dfe5ea;cursor:pointer;font-family:inherit}
 #place{background:#e8890c!important;color:#171b1f!important;border-color:#e8890c!important}
-#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;display:none;background:#20340f;
+#toast{position:absolute;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:none;background:#20340f;
   border:1px solid #3d5c1a;color:#c8f542;border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:600}
-.maplibregl-ctrl-bottom-right{bottom:92px}
+.maplibregl-ctrl-bottom-right{bottom:92px;right:calc(10px + env(safe-area-inset-right,0px))}
 .maplibregl-ctrl-group{background:#1c2126!important}
 .maplibregl-ctrl-group button{background:#1c2126!important}
 .maplibregl-ctrl-attrib{background:rgba(23,27,31,.8)!important;color:#6b7568!important;font-size:9.5px}
 .maplibregl-ctrl-attrib a{color:#8a9587!important}
 #burger{width:44px;height:44px;flex:0 0 44px;margin-top:1px;background:rgba(26,31,36,.95);border:1px solid #333a41;
   border-radius:12px;color:#e8edf2;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
-#drawer{position:absolute;top:0;bottom:0;left:0;width:290px;max-width:82vw;z-index:25;background:#1a1f24;
+#drawer{position:absolute;top:0;bottom:0;left:0;width:290px;padding-left:env(safe-area-inset-left,0px);box-sizing:border-box;max-width:82vw;z-index:25;background:#1a1f24;
   border-right:1px solid #333a41;transform:translateX(-102%);transition:transform .22s ease;display:flex;flex-direction:column;
   box-shadow:6px 0 24px rgba(0,0,0,.5)}
 #drawer.open{transform:translateX(0)}
@@ -174,7 +175,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.18 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.19 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -226,6 +227,10 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   <div class="srow2" id="cvrow" style="flex-wrap:wrap;margin:0"></div>
   <div class="srow2" style="margin:8px 0 0"><button class="des" id="cvRec">&#9679; Record</button><button class="des" id="cvPlay">&#9654; Play</button><button class="des" id="cvDel">Delete</button></div>
   <div id="cvStat" style="font-size:11.5px;color:#7d8878;margin-top:6px">Pick a phrase, then record it in your own voice</div>
+  </div></div>
+  <div class="sec" id="secPerm"><div class="sech">PERMISSIONS<span class="ch">&#9656;</span></div><div class="secb">
+  <div class="setrow"><span>Location<span id="permLocStat" style="display:block;color:#8d97a0;font-size:11px;margin-top:2px"></span></span><button class="des" id="permLoc">Allow</button></div>
+  <div class="setrow"><span>Motion &amp; compass<span id="permMotStat" style="display:block;color:#8d97a0;font-size:11px;margin-top:2px"></span></span><button class="des" id="permMot">Allow</button></div>
   </div></div>
   <div class="srow2" style="margin-top:10px"><button id="sclose">Done</button></div>
   <div class="srow2" style="margin-top:8px"><button class="des" id="reloadApp">&#10227; Reload app</button></div>
@@ -865,6 +870,33 @@ var labelsOn=true,reportsOn=true;
 document.getElementById('miSet').onclick=function(){drawer.classList.remove('open');scrim.style.display='none';ssheet.style.display='block';};
 document.getElementById('sclose').onclick=function(){ssheet.style.display='none';};
 document.getElementById('reloadApp').onclick=function(){location.reload();};
+function pStat(id,t){document.getElementById(id).textContent=t;}
+function locState(){
+  var b=document.getElementById('permLoc');
+  if(navigator.permissions&&navigator.permissions.query){
+    navigator.permissions.query({name:'geolocation'}).then(function(p){
+      pStat('permLocStat',p.state==='granted'?'Allowed':p.state==='denied'?'Blocked in browser settings':'Not asked yet');
+      if(p.state==='granted')b.style.display='none';
+    }).catch(function(){});
+  }
+}
+document.getElementById('permLoc').onclick=function(){
+  navigator.geolocation.getCurrentPosition(function(){locState();toast('Location allowed');},function(e){locState();toast(e&&e.code===1?'Blocked \u2014 allow location for this site in your browser settings':'Location allowed');},{enableHighAccuracy:false,timeout:8000});
+};
+function motState(){
+  var s='Not asked yet';
+  try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission!=='function')s='Allowed';}catch(e){}
+  pStat('permMotStat',s);
+}
+document.getElementById('permMot').onclick=function(){
+  try{
+    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission){
+      DeviceMotionEvent.requestPermission().then(function(r){pStat('permMotStat',r==='granted'?'Allowed':'Blocked');toast(r==='granted'?'Motion allowed':'Blocked \u2014 allow motion for this site in your browser settings');}).catch(function(){pStat('permMotStat','Blocked');});
+    }else{pStat('permMotStat','Allowed');toast('Motion is allowed');}
+  }catch(e){pStat('permMotStat','Not supported');}
+};
+locState();motState();
+window.addEventListener('orientationchange',function(){setTimeout(function(){try{map.resize();}catch(e){}},250);});
 document.getElementById('setLabels').onclick=function(){
   labelsOn=!labelsOn;this.classList.toggle('on',labelsOn);
   var L=map.getStyle().layers||[];
