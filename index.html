@@ -77,9 +77,15 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:has(button.maplibregl-ctrl-geolocate){width:35px!important;height:35px;border-radius:12px;margin-bottom:12px!important;background:#1c2126!important;border:none!important;box-shadow:none!important;overflow:hidden}
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-geolocate{background:transparent!important;border:none!important;box-shadow:none!important;width:35px;height:35px;padding:0;margin-bottom:12px!important;border-radius:12px}
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background:url(pxth-locate.png) center/contain no-repeat!important;width:100%!important;height:100%!important;background-color:transparent!important}
-#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:has(button.maplibregl-ctrl-zoom-in){background:url(pxth-zoom.png) center/100% 100% no-repeat!important;border:none!important;box-shadow:none!important;width:35px!important;border-radius:15px;overflow:hidden}
+#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:has(button.maplibregl-ctrl-zoom-in){background:#1c2126!important;border:none!important;box-shadow:none!important;width:35px!important;border-radius:12px;overflow:hidden}
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button{background:none!important;border:none!important;box-shadow:none;width:35px}
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button:before,#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button:after{content:none!important}
+#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button{height:35px;padding:0;position:relative}
+#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button+button{border-top:1px solid rgba(255,255,255,.07)!important}
+#map .maplibregl-ctrl-bottom-right button.maplibregl-ctrl-zoom-in:before,#map .maplibregl-ctrl-bottom-right button.maplibregl-ctrl-zoom-in:after{content:''!important;position:absolute;left:50%;top:50%;background:#b6ff2e;border-radius:2px}
+#map .maplibregl-ctrl-bottom-right button.maplibregl-ctrl-zoom-in:before{width:14px;height:2.5px;margin:-1.25px 0 0 -7px}
+#map .maplibregl-ctrl-bottom-right button.maplibregl-ctrl-zoom-in:after{width:2.5px;height:14px;margin:-7px 0 0 -1.25px}
+#map .maplibregl-ctrl-bottom-right button.maplibregl-ctrl-zoom-out:before{content:''!important;position:absolute;left:50%;top:50%;width:14px;height:2.5px;margin:-1.25px 0 0 -7px;background:#b6ff2e;border-radius:2px}
 #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin-bottom:12px}
 #dabout{padding:10px 16px;border-top:1px solid #262c31;color:#7d8878;font-size:10.5px;letter-spacing:.3px}
 #scrim{position:absolute;inset:0;z-index:24;background:rgba(0,0,0,.35);display:none}
@@ -168,7 +174,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.17 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.18 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
