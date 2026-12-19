@@ -176,7 +176,7 @@ body.noctl .maplibregl-ctrl-bottom-right{display:none!important}
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.26 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.27 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -592,8 +592,8 @@ function navTick(lat,lng,heading,speed){
 /* markers */
 var mk=new maplibregl.Marker();
 function elFor(type){var d=document.createElement('div');
-  if(TYPES[type].img){d.style.cssText='width:120px;height:120px;background:url('+TYPES[type].img+') center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))';return d;}
-  d.style.cssText='width:66px;height:66px;border-radius:50%;background:'+TYPES[type].color+';border:4px solid #12161a;box-shadow:0 0 6px rgba(0,0,0,.6)';
+  if(TYPES[type].img){d.style.cssText='width:80px;height:80px;background:url('+TYPES[type].img+') center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))';return d;}
+  d.style.cssText='width:44px;height:44px;border-radius:50%;background:'+TYPES[type].color+';border:3px solid #12161a;box-shadow:0 0 6px rgba(0,0,0,.6)';
   return d;}
 function renderBlips(){
   var seen={};
