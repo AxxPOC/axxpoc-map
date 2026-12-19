@@ -150,6 +150,8 @@ button{font-family:inherit}
   #sidebar{position:absolute;z-index:1100;width:100%;height:46%;border-right:none;border-bottom:1px solid var(--line)}
   #mapdiv{height:54%;margin-top:46%}
 }
+/* dark-mode tiles: light topo inverted */
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.92) saturate(.75)}
 </style>
 </head>
 <body>
@@ -253,9 +255,8 @@ function markerFor(r){
 
 /* ===== map ===== */
 var map=L.map('mapdiv',{zoomControl:true}).setView(CENTER,12);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
-  maxZoom:20,maxNativeZoom:19,subdomains:'abcd',
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{
+  maxZoom:19,attribution:'Tiles &copy; Esri'
 }).addTo(map);
 var reportLayer=L.layerGroup().addTo(map);
 var commLayer=L.layerGroup().addTo(map);
