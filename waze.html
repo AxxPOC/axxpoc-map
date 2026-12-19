@@ -128,17 +128,21 @@ sIn.addEventListener('input',function(){
   clearTimeout(deb);
   if(q.length<3){sRes.style.display='none';return;}
   deb=setTimeout(function(){
-    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=us&viewbox=-105.4%2C39.45%2C-104.1%2C38.35&q='+encodeURIComponent(q))
-    .then(function(r){return r.json();}).then(function(list){
+    fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&bbox=-105.4%2C38.3%2C-104.1%2C39.5')
+    .then(function(r){return r.json();}).then(function(j){
+      var list=(j&&j.features)||[];
       if(!list.length){sRes.innerHTML='<div class="res" style="color:#7d8878">No matches</div>';sRes.style.display='block';return;}
       sRes.innerHTML='';
-      list.forEach(function(it){
+      list.forEach(function(f){
+        var p=f.properties,c=f.geometry.coordinates;
+        var main=p.name||p.street||'',sub=[p.city||p.county,p.state].filter(Boolean).join(', ');
+        if(!main)return;
         var row=document.createElement('div');row.className='res';
-        var nm=it.display_name.split(',');
-        row.innerHTML='<div>'+nm[0]+'</div><div class="d">'+nm.slice(1,4).join(',')+'</div>';
-        row.onclick=function(){sRes.style.display='none';sIn.blur();routeTo(it);};
+        row.innerHTML='<div>'+main+'</div><div class="d">'+sub+'</div>';
+        row.onclick=function(){sRes.style.display='none';sIn.blur();routeTo({lat:c[1],lon:c[0],name:main});};
         sRes.appendChild(row);
       });
+      if(!sRes.children.length)sRes.innerHTML='<div class="res" style="color:#7d8878">No matches</div>';
       sRes.style.display='block';
     }).catch(function(){sRes.innerHTML='<div class="res" style="color:#7d8878">Search failed, try again</div>';sRes.style.display='block';});
   },700);
