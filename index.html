@@ -7,80 +7,103 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{
-  --bg:#141414; --panel:#1b1b1b; --panel2:#202020; --line:#2e2e2e;
-  --accent:#9ADB0A; --txt:#ffffff; --txt2:#c8c8c8; --muted:#8a8a8a;
+  --bg:#0e1116; --panel:#141a13; --panel2:#1b2318; --line:#2a3526;
+  --accent:#9ADB0A; --accent2:#c8f542; --txt:#f2f5ee; --txt2:#c3ccbd; --muted:#7d8878;
+  --red:#ff5252; --orange:#ffa64d; --amber:#ffd24d; --blue:#4da6ff; --violet:#b366ff; --yellow:#ffe066;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
-  font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px}
+  font-family:'Segoe UI',system-ui,Roboto,Helvetica,Arial,sans-serif;font-size:14px}
 #app{display:flex;height:100vh;width:100vw}
-#sidebar{width:300px;min-width:280px;background:var(--panel);border-right:1px solid var(--line);
-  display:flex;flex-direction:column;overflow:hidden}
-#brand{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
-#brand .mark{width:34px;height:34px;border-radius:8px;background:var(--accent);color:#141414;
-  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
-#brand .t1{font-weight:700;letter-spacing:.5px}
+#sidebar{width:308px;min-width:288px;background:linear-gradient(180deg,#121810 0%,#0e1116 100%);
+  border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#brand{padding:13px 14px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px}
+#brand .mark{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#0e1116;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;
+  box-shadow:0 0 18px rgba(154,219,10,.35)}
+#brand .t1{font-weight:800;letter-spacing:.8px;font-size:14.5px}
 #brand .t2{color:var(--muted);font-size:11px;margin-top:1px}
-#status{padding:8px 14px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line)}
+#status{padding:8px 14px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:6px}
+#status .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 8px var(--accent)}
 #chips{padding:10px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}
-.chip{border:1px solid var(--line);background:var(--panel2);color:var(--txt2);border-radius:14px;
-  padding:4px 10px;font-size:11.5px;cursor:pointer;user-select:none}
-.chip.on{border-color:var(--accent);color:var(--accent)}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--txt2);border-radius:15px;
+  padding:4.5px 11px;font-size:11.5px;cursor:pointer;user-select:none;transition:all .15s}
+.chip:hover{border-color:#3d4d36}
+.chip.on{border-color:var(--accent);color:var(--accent2);background:rgba(154,219,10,.08)}
 .chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
 #actions{padding:10px;border-bottom:1px solid var(--line);display:flex;gap:8px}
 button{font-family:inherit}
-#reportBtn{flex:1;background:var(--accent);color:#141414;border:none;border-radius:8px;
-  padding:10px;font-weight:700;font-size:13px;cursor:pointer}
-#reportBtn.armed{background:#ffd24d}
-#feedBtn{background:var(--panel2);color:var(--txt2);border:1px solid var(--line);border-radius:8px;
-  padding:10px 10px;font-size:12px;cursor:pointer}
-#feedBtn.on{border-color:var(--accent);color:var(--accent)}
+#reportBtn{flex:1;background:linear-gradient(135deg,var(--accent),#7fb906);color:#0e1116;border:none;border-radius:10px;
+  padding:11px;font-weight:800;font-size:13px;cursor:pointer;letter-spacing:.2px;
+  box-shadow:0 2px 14px rgba(154,219,10,.25);transition:all .15s}
+#reportBtn:hover{filter:brightness(1.08)}
+#reportBtn.armed{background:linear-gradient(135deg,#ffd24d,#ffb340)}
+#locateBtn{background:var(--panel2);color:var(--txt2);border:1px solid var(--line);border-radius:10px;
+  padding:11px 12px;font-size:13px;cursor:pointer}
+#locateBtn:hover{color:var(--accent2);border-color:#3d4d36}
+#feedBtn{background:var(--panel2);color:var(--txt2);border:1px solid var(--line);border-radius:10px;
+  padding:11px 11px;font-size:12px;font-weight:600;cursor:pointer}
+#feedBtn:hover{color:var(--accent2);border-color:#3d4d36}
+#feedBtn.on{border-color:var(--accent);color:var(--accent2);background:rgba(154,219,10,.08)}
 #list{flex:1;overflow-y:auto}
-.item{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+#list::-webkit-scrollbar{width:8px}
+#list::-webkit-scrollbar-thumb{background:#26301f;border-radius:4px}
+.item{padding:11px 14px;border-bottom:1px solid rgba(42,53,38,.55);cursor:pointer;transition:background .12s}
 .item:hover{background:var(--panel2)}
-.item .row1{display:flex;align-items:center;gap:8px}
-.item .glyph{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
-  justify-content:center;font-size:11px;color:#141414;flex:none}
-.item .lbl{font-weight:600;font-size:13px}
-.item .src{margin-left:auto;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.item .row2{color:var(--txt2);font-size:12px;margin-top:3px;padding-left:30px}
-.item .row3{color:var(--muted);font-size:10.5px;margin-top:2px;padding-left:30px}
-.item.pending{opacity:.75}
-.item .flag{color:var(--accent);font-size:10px;margin-left:6px}
-#foot{padding:8px 14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted)}
-#mapdiv{flex:1;height:100vh}
-#crosshair{position:absolute;top:50%;left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;
+.item .row1{display:flex;align-items:center;gap:9px}
+.item .glyph{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;
+  box-shadow:0 0 10px -2px currentColor}
+.item .lbl{font-weight:700;font-size:13px}
+.item .src{margin-left:auto;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;
+  border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+.item .row2{color:var(--txt2);font-size:12px;margin-top:4px;padding-left:35px}
+.item .row3{color:var(--muted);font-size:10.5px;margin-top:2px;padding-left:35px}
+.item.pending{opacity:.8}
+.item .flag{color:#ffd24d;font-size:9.5px;font-weight:700;margin-left:6px;letter-spacing:.5px}
+#foot{padding:9px 14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted)}
+#mapdiv{flex:1;height:100vh;position:relative}
+#crosshair{position:absolute;top:50%;left:50%;width:30px;height:30px;margin:-15px 0 0 -15px;
   pointer-events:none;z-index:1000;display:none}
-#crosshair:before,#crosshair:after{content:'';position:absolute;background:var(--accent)}
-#crosshair:before{left:12px;top:0;width:2px;height:26px}
-#crosshair:after{top:12px;left:0;width:26px;height:2px}
-#typeMenu{position:absolute;z-index:1200;top:0;left:0;right:0;bottom:0;background:rgba(10,10,10,.75);
-  display:none;align-items:center;justify-content:center}
-#typeMenu .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:260px}
-#typeMenu h3{margin:0 0 10px;font-size:14px}
-#typeMenu .opt{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer}
+#crosshair:before,#crosshair:after{content:'';position:absolute;background:var(--accent2);
+  box-shadow:0 0 6px var(--accent)}
+#crosshair:before{left:14px;top:0;width:2px;height:30px}
+#crosshair:after{top:14px;left:0;width:30px;height:2px}
+#typeMenu{position:absolute;z-index:1200;top:0;left:0;right:0;bottom:0;background:rgba(8,11,7,.72);
+  backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center}
+#typeMenu .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;width:280px;
+  box-shadow:0 10px 40px rgba(0,0,0,.55)}
+#typeMenu h3{margin:0 0 12px;font-size:14.5px}
+#typeMenu .opt{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px}
 #typeMenu .opt:hover{background:var(--panel2)}
-#typeMenu .g{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:10px;color:#141414;flex:none}
-.leaflet-container{background:#0d0d0d}
-.blip{display:flex;align-items:center;justify-content:center;border-radius:50%;
-  box-shadow:0 0 6px rgba(0,0,0,.8);border:2px solid #141414;font-size:10px;color:#141414}
-.blip.feed{border-style:dashed;background:transparent!important;color:#e8e8e8}
-.blip.pending{animation:pulse 1.2s infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-.leaflet-popup-content-wrapper{background:var(--panel)!important;color:var(--txt)!important;border-radius:10px}
-.leaflet-popup-tip{background:var(--panel)!important}
-.pop h4{margin:0 0 4px;font-size:14px}
-.pop .meta{color:var(--muted);font-size:11px;margin-bottom:8px}
+#typeMenu .g{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
+.leaflet-container{background:#0a0d09;font-family:inherit}
+.leaflet-control-attribution{background:rgba(14,17,22,.75)!important;color:#6b7568!important;font-size:9.5px}
+.leaflet-control-attribution a{color:#8a9587!important}
+.leaflet-bar a{background:#141a13!important;color:#c3ccbd!important;border-bottom:1px solid #2a3526!important}
+.leaflet-bar a:hover{color:#9ADB0A!important}
+/* custom blip markers */
+.bx{position:relative;display:flex;align-items:flex-start;justify-content:center}
+.bx .pin{width:34px;height:44px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.65))}
+.bx .ring{position:absolute;left:50%;top:44px;width:8px;height:8px;margin-left:-4px;margin-top:-4px;border-radius:50%}
+.bx.pending .ring{background:rgba(255,210,77,.9);animation:ring 1.3s ease-out infinite}
+@keyframes ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(4.2);opacity:0}}
+.bx.feed .pin{opacity:.85}
+.bx:hover .pin{filter:drop-shadow(0 4px 9px rgba(0,0,0,.8)) brightness(1.12)}
+.leaflet-popup-content-wrapper{background:var(--panel)!important;color:var(--txt)!important;border-radius:12px;
+  border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.6)!important}
+.leaflet-popup-tip{background:var(--panel)!important;border:1px solid var(--line)}
+.leaflet-popup-content{margin:13px 15px!important}
+.pop h4{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:7px}
+.pop .meta{color:var(--muted);font-size:11px;margin-bottom:9px}
 .pop input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
-  border-radius:6px;padding:6px 8px;font-size:12px;margin-bottom:8px}
+  border-radius:8px;padding:7px 9px;font-size:12.5px;margin-bottom:9px;font-family:inherit}
 .pop .btns{display:flex;gap:8px}
-.pop button{border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer}
-.pop .ok{background:var(--accent);color:#141414}
-.pop .clr{background:#333;color:#fff}
-.leaflet-control-attribution{background:rgba(20,20,20,.7)!important;color:#777!important}
-.leaflet-control-attribution a{color:#999!important}
-@media (max-width:640px){
+.pop button{border:none;border-radius:8px;padding:7px 15px;font-size:12px;font-weight:700;cursor:pointer}
+.pop .ok{background:var(--accent);color:#0e1116}
+.pop .clr{background:#2a3526;color:#e2e8de}
+@media(max-width:640px){
   #sidebar{position:absolute;z-index:1100;width:100%;height:46%;border-right:none;border-bottom:1px solid var(--line)}
   #mapdiv{height:54%;margin-top:46%}
 }
@@ -92,14 +115,15 @@ button{font-family:inherit}
     <div id="brand"><div class="mark">AXX</div>
       <div><div class="t1">AXXPOC LIVE MAP</div><div class="t2">Axx Public Operations Center</div></div>
     </div>
-    <div id="status">loading&hellip;</div>
+    <div id="status"><span class="live"></span><span id="statusTxt">loading&hellip;</span></div>
     <div id="chips"></div>
     <div id="actions">
       <button id="reportBtn">+ Report an issue</button>
+      <button id="locateBtn" title="Center on my location">&#8982;</button>
       <button id="feedBtn" title="Toggle the CDOT/COtrip closure overlay">511</button>
     </div>
     <div id="list"></div>
-    <div id="foot">Phase 1 test build &middot; reports save on this device &middot; v0.1</div>
+    <div id="foot">AxxPOC Live Map v1.0 &middot; reports save on this device</div>
   </div>
   <div id="mapdiv"><div id="crosshair"></div>
     <div id="typeMenu"><div class="card"><h3>What are you reporting?</h3><div id="opts"></div></div></div>
@@ -109,13 +133,14 @@ button{font-family:inherit}
 <script>
 (function(){
 'use strict';
+/* ---- blip types ---- */
 var TYPES={
-  accident:{label:'Crash',color:'#ff4d4d',glyph:'\u2716'},
-  road_object:{label:'Object in road',color:'#ffa64d',glyph:'\u25B2'},
-  lane_closure:{label:'Lane closure',color:'#ffd24d',glyph:'\u26D4'},
-  police:{label:'Police activity',color:'#4da6ff',glyph:'\u2605'},
-  disabled_vehicle:{label:'Disabled vehicle',color:'#ffe066',glyph:'\u25AE'},
-  hazard:{label:'Other hazard',color:'#b366ff',glyph:'\u26A1'}
+  accident:{label:'Crash',color:'#ff5252',icon:'crash'},
+  road_object:{label:'Object in road',color:'#ffa64d',icon:'cone'},
+  lane_closure:{label:'Lane closure',color:'#ffd24d',icon:'barricade'},
+  police:{label:'Police activity',color:'#4da6ff',icon:'shield'},
+  disabled_vehicle:{label:'Disabled vehicle',color:'#ffe066',icon:'car'},
+  hazard:{label:'Other hazard',color:'#b366ff',icon:'bolt'}
 };
 var STORE_KEY='axpoc_map_v1';
 var CENTER=[38.8339,-104.8214];
@@ -123,40 +148,68 @@ var FEEDS=['https://api-511x-co.carsprogram.org/events/map-features?eventClassif
 var store=load();
 function load(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||{reports:[],cleared:{}};}catch(e){return{reports:[],cleared:{}};}}
 function save(){localStorage.setItem(STORE_KEY,JSON.stringify(store));}
+
+/* ---- custom SVG pin icons ---- */
+function glyphPath(kind){
+  switch(kind){
+    case 'crash': return '<path d="M6 15 L11 10 L14 13 L18 6 L22 13 L25 10 L30 15 L25 17 L27 22 L20 20 L18 26 L16 20 L9 22 L11 17 Z" fill="#fff"/>';
+    case 'cone': return '<path d="M18 5 L26 24 L10 24 Z" fill="#fff"/><rect x="7" y="25" width="22" height="3.4" rx="1.6" fill="#fff"/>';
+    case 'barricade': return '<rect x="6" y="13" width="24" height="11" rx="2" fill="#fff"/><path d="M9 13 L13 24 M15 13 L19 24 M21 13 L25 24 M6 17 h24" stroke="%COL%" stroke-width="2.4"/>';
+    case 'shield': return '<path d="M18 4 L29 8 C29 19 25 25 18 28 C11 25 7 19 7 8 Z" fill="#fff"/><path d="M18 10 l2.4 4.6 5 .7 -3.6 3.6 .8 5 -4.6-2.4 -4.6 2.4 .8-5 -3.6-3.6 5-.7 Z" fill="%COL%"/>';
+    case 'car': return '<path d="M9 20 L11.5 12.5 C12 11 13 10.4 14.4 10.4 h7.2 C23 10.4 24 11 24.5 12.5 L27 20 L27.5 20.5 L27.5 26.5 L25 26.5 L25 27.5 C25 28.2 24.4 28.6 23.8 28.6 h-1.4 c-.7 0-1.2-.4-1.2-1.1 V26.5 h-8.4 v1 c0 .7-.5 1.1-1.2 1.1 h-1.4 c-.6 0-1.2-.4-1.2-1.1 V26.5 h-2.5 v-6 Z" fill="#fff"/><circle cx="12.4" cy="23.4" r="1.5" fill="%COL%"/><circle cx="23.6" cy="23.4" r="1.5" fill="%COL%"/>';
+    case 'bolt': return '<path d="M20 4 L10 17 h6 L14 28 L26 14 h-7 Z" fill="#fff"/>';
+  }
+  return '';
+}
+function pinSvg(t,kind){
+  var g=glyphPath(kind||t.icon).replace(/%COL%/g,t.color);
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="44" viewBox="0 0 34 44">'+
+    '<path d="M17 2 C8.6 2 3.4 7.6 3.4 14.8 c0 7.4 9.4 18.6 12.4 21.8 .7 .8 1.7 .8 2.4 0 C21.2 33.4 30.6 22.2 30.6 14.8 30.6 7.6 25.4 2 17 2 Z" fill="'+t.color+'" stroke="#0e1116" stroke-width="1.6"/>'+
+    '<g transform="translate(0,2)">'+g+'</g></svg>');
+}
+function markerFor(r){
+  var t=TYPES[r.type]||TYPES.hazard;
+  var cls='bx'+(r.status==='pending'?' pending':'')+(r.feed?' feed':'');
+  var ic=L.divIcon({className:'',iconSize:[34,46],iconAnchor:[17,42],popupAnchor:[0,-38],
+    html:'<div class="'+cls+'"><div class="ring"></div><img class="pin" src="'+pinSvg(t)+'" width="34" height="44" alt=""/></div>'});
+  return L.marker([r.lat,r.lng],{icon:ic,riseOnHover:true});
+}
+
 var map=L.map('mapdiv',{zoomControl:true}).setView(CENTER,12);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
-  maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'
+L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{
+  maxZoom:19,maxNativeZoom:18,attribution:'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin'
+}).addTo(map);
+L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{
+  maxZoom:19,maxNativeZoom:18,attribution:'',opacity:.95
 }).addTo(map);
 var reportLayer=L.layerGroup().addTo(map);
 var feedLayer=L.layerGroup();
 var feedOn=false, feedItems=[], feedSync=null, feedNote='';
-var filters={};
-Object.keys(TYPES).forEach(function(k){filters[k]=true;});
+var filters={}; Object.keys(TYPES).forEach(function(k){filters[k]=true;});
 var armed=null;
-function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function timeAgo(ts){var m=Math.round((Date.now()-ts)/60000);
-  if(m<1)return'just now'; if(m<60)return m+' min ago';
-  var h=Math.floor(m/60); if(h<24)return h+' hr ago'; return Math.floor(h/24)+' d ago';}
-function markerFor(r){
-  var t=TYPES[r.type]||TYPES.hazard;
-  var cls='blip'+(r.feed?' feed':'')+(r.status==='pending'?' pending':'');
-  var inner=r.feed?'':'<span>'+t.glyph+'</span>';
-  var bg=r.feed?'transparent':t.color;
-  var bcol=r.feed?t.color:'#141414';
-  var html='<div class="'+cls+'" style="width:24px;height:24px;background:'+bg+';border-color:'+bcol+'">'+inner+'</div>';
-  return L.marker([r.lat,r.lng],{icon:L.divIcon({html:html,className:'',iconSize:[24,24]})});
-}
+  if(isNaN(m))return '';
+  if(m<1)return 'just now';if(m===1)return '1 min ago';
+  if(m<60)return m+' mins ago';
+  var h=Math.floor(m/60);if(h===1)return '1 hr ago';
+  if(h<24)return h+' hrs ago';
+  var d=Math.floor(h/24);return d===1?'yesterday':d+' days ago';}
+
 function popupHtml(r){
   var t=TYPES[r.type]||TYPES.hazard;
-  var h='<div class="pop"><h4 style="color:'+t.color+'">'+esc(t.label)+(r.feed?' <small>(CDOT 511)</small>':'')+
-    (r.status==='pending'?' <small style="color:#ffd24d">awaiting confirm</small>':'')+'</h4>'+
-    '<div class="meta">'+timeAgo(r.ts)+'</div>';
-  if(r.status==='pending'){ h+='<input type="text" id="note_'+r.id+'" placeholder="Note (optional)" value="'+esc(r.note)+'"/>'; }
-  else if(r.note){ h+='<div class="note" style="color:#c8c8c8;font-size:12.5px;margin-bottom:10px">'+esc(r.note)+'</div>'; }
-  h+='<div class="btns">'+
-    (r.status==='pending'?'<button class="ok" data-a="confirm" data-id="'+r.id+'">Confirm</button>':'')+
-    '<button class="clr" data-a="clear" data-id="'+r.id+'">'+(r.status==='pending'?'Remove':'Clear')+'</button></div></div>';
-  return h;
+  var g='<span style="display:inline-block;width:16px;height:16px;border-radius:5px;background:'+t.color+';vertical-align:middle"></span>';
+  var h='<div class="pop"><h4>'+g+' '+esc(t.label)+(r.feed?' <span style="color:var(--muted);font-size:10px">(511)</span>':'')+'</h4>';
+  h+='<div class="meta">'+(r.status==='pending'?'Tap confirm to post it':'Reported '+timeAgo(r.ts))+'</div>';
+  if(!r.feed){
+    h+='<input id="note_'+r.id+'" type="text" placeholder="Add a note (optional)" value="'+esc(r.note||'')+'">';
+    h+='<div class="btns"><button class="ok" data-a="confirm" data-id="'+r.id+'">'+(r.status==='pending'?'Confirm':'Save')+'</button>';
+    h+='<button class="clr" data-a="clear" data-id="'+r.id+'">Clear</button></div>';
+  }else{
+    h+='<div class="btns"><button class="clr" data-a="clear" data-id="'+r.id+'">Hide this</button></div>';
+  }
+  return h+'</div>';
 }
 function refresh(){
   reportLayer.clearLayers(); feedLayer.clearLayers();
@@ -172,10 +225,10 @@ function renderList(){
   var fd=feedOn?feedItems.filter(function(r){return !store.cleared[r.id]&&filters[r.type];}):[];
   act.forEach(function(r){rows.push({r:r});});
   fd.forEach(function(r){rows.push({r:r});});
-  if(!rows.length){el.innerHTML='<div style="padding:14px;color:#8a8a8a;font-size:12px">Nothing reported yet. Tap &ldquo;+ Report an issue&rdquo; to place the first blip.</div>';return;}
+  if(!rows.length){el.innerHTML='<div style="padding:16px;color:var(--muted);font-size:12px;line-height:1.5">Nothing reported yet.<br>Tap <b style="color:var(--accent2)">+ Report an issue</b> to place the first blip.</div>';return;}
   el.innerHTML=rows.map(function(o){var r=o.r,t=TYPES[r.type]||TYPES.hazard;
     return '<div class="item'+(r.status==='pending'?' pending':'')+'" data-id="'+r.id+'">'+
-    '<div class="row1"><div class="glyph" style="background:'+t.color+'">'+t.glyph+'</div>'+
+    '<div class="row1"><div class="glyph" style="background:'+t.color+';color:'+t.color+'"><img src="'+pinGlyphOnly(t)+'" width="16" height="16" alt=""/></div>'+
     '<div class="lbl">'+esc(t.label)+(r.status==='pending'?'<span class="flag">PENDING</span>':'')+'</div>'+
     '<div class="src">'+(r.feed?'511':'local')+'</div></div>'+
     '<div class="row2">'+esc(r.note||'No note')+'</div>'+
@@ -184,16 +237,20 @@ function renderList(){
     d.onclick=function(){var o=rows.filter(function(x){return x.r.id===d.dataset.id;})[0];if(!o)return;
       if(o.r._m){map.setView([o.r.lat,o.r.lng],Math.max(map.getZoom(),15));o.r._m.openPopup();}};});
 }
+function pinGlyphOnly(t){
+  var g=glyphPath(t.icon).replace(/%COL%/g,'#0e1116');
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 36 32">'+g+'</svg>');
+}
 function renderStatus(){
   var n=store.reports.filter(function(r){return r.status!=='cleared';}).length;
   var line='Blips active: '+n;
   if(feedOn){ line+=' &middot; 511 overlay: '+feedItems.length+(feedSync?' &middot; synced '+new Date(feedSync).toLocaleTimeString():'')+feedNote; }
   else line+=' &middot; 511 overlay off';
-  document.getElementById('status').innerHTML=line;
+  document.getElementById('statusTxt').innerHTML=line;
 }
 var chipsEl=document.getElementById('chips');
 chipsEl.innerHTML=Object.keys(TYPES).map(function(k){
-  var t=TYPES[k]; return '<div class="chip on" data-t="'+k+'"><span class="dot" style="background:'+t.color+'"></span>'+t.label+'</div>';}).join('');
+  var t=TYPES[k]; return '<div class="chip on" data-t="'+k+'"><span class="dot" style="background:'+t.color+';box-shadow:0 0 6px '+t.color+'"></span>'+t.label+'</div>';}).join('');
 Array.prototype.forEach.call(chipsEl.querySelectorAll('.chip'),function(c){
   c.onclick=function(){var k=c.dataset.t; filters[k]=!filters[k]; c.classList.toggle('on',filters[k]); refresh();};});
 var btn=document.getElementById('reportBtn'), cross=document.getElementById('crosshair'),
@@ -201,10 +258,10 @@ var btn=document.getElementById('reportBtn'), cross=document.getElementById('cro
 btn.onclick=function(){
   if(armed){disarm();return;}
   opts.innerHTML=Object.keys(TYPES).map(function(k){var t=TYPES[k];
-    return '<div class="opt" data-t="'+k+'"><div class="g" style="background:'+t.color+'">'+t.glyph+'</div>'+t.label+'</div>';}).join('');
+    return '<div class="opt" data-t="'+k+'"><div class="g" style="background:'+t.color+'"><img src="'+pinGlyphOnly(t)+'" width="16" height="16" alt=""/></div>'+t.label+'</div>';}).join('');
   Array.prototype.forEach.call(opts.querySelectorAll('.opt'),function(o){
     o.onclick=function(){armed=o.dataset.t; menu.style.display='none';
-      btn.textContent='Tap the map: '+TYPES[armed].label+' (tap to cancel)'; btn.classList.add('armed');
+      btn.textContent='Tap the map: '+TYPES[armed].label; btn.classList.add('armed');
       cross.style.display='block';};});
   menu.style.display='flex';
 };
@@ -231,6 +288,12 @@ function clearOne(id){
   else{r.status='cleared';save();}
   map.closePopup(); refresh();
 }
+document.getElementById('locateBtn').onclick=function(){
+  if(!navigator.geolocation)return;
+  navigator.geolocation.getCurrentPosition(function(p){
+    map.setView([p.coords.latitude,p.coords.longitude],15);},
+  function(){},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
+};
 var feedBtn=document.getElementById('feedBtn');
 feedBtn.onclick=function(){feedOn=!feedOn;feedBtn.classList.toggle('on',feedOn);
   if(feedOn&&!feedItems.length)syncFeed(); else refresh();};
@@ -238,45 +301,32 @@ function syncFeed(){
   var got=false, attempts=0;
   feedNote=' &middot; syncing\u2026'; renderStatus();
   FEEDS.forEach(function(url){
-    fetch(url).then(function(res){if(!res.ok)throw new Error('http '+res.status);return res.json();}).then(function(j){
-      if(got)return; got=true;
-      feedItems=parse(j); feedSync=Date.now();
-      feedNote=feedItems.length?'':' &middot; feed answered, no events nearby'; refresh();
-    }).catch(function(){attempts++;});
+    attempts++;
+    fetch(url).then(function(res){if(!res.ok)throw 0;return res.json();}).then(function(j){
+      parseFeed(j); got=true; if(!attempts)return;
+    }).catch(function(){attempts--; if(attempts<=0&&!got){feedNote=' &middot; 511 feed unavailable'; refresh();}});
   });
-  setTimeout(function(){ if(!got){feedNote=' &middot; feed unreachable from the browser '; refresh();} },6000);
 }
-function parse(j){
-  var out=[];
-  var feats=[];
-  if(j&&Array.isArray(j.features))feats=j.features;
-  else if(Array.isArray(j))feats=j;
-  function mid(c){ while(Array.isArray(c)&&Array.isArray(c[0]))c=c[Math.floor(c.length/2)]; return c; }
-  function classify(title,desc){
-    var s=((title||'')+' '+(desc||'')).toLowerCase();
-    if(s.indexOf('crash')>-1||s.indexOf('collision')>-1||s.indexOf('accident')>-1)return'accident';
-    if(s.indexOf('police')>-1)return'police';
-    if(s.indexOf('disabled')>-1||s.indexOf('stalled')>-1||s.indexOf('abandoned')>-1)return'disabled_vehicle';
-    if(s.indexOf('closure')>-1||s.indexOf('lane closed')>-1||s.indexOf('lanes closed')>-1||s.indexOf('road closed')>-1||s.indexOf('lane blocked')>-1||s.indexOf('shoulder closed')>-1)return'lane_closure';
-    if(s.indexOf('object')>-1||s.indexOf('debris')>-1||s.indexOf('animal')>-1||s.indexOf('spill')>-1||s.indexOf('obstruction')>-1)return'road_object';
-    return'hazard';
-  }
-  function push(lat,lng,p){
-    if(lat==null||lng==null)return;
-    if(lat<36.9||lat>41.1||lng<-109.1||lng>-102) return;
-    p=p||{};
-    var id='511_'+(p.id||Math.abs(Math.round(lat*1e4))+'x'+Math.round(lng*1e4));
-    if(store.cleared[id])return;
-    var note=p.tooltip||p.title||'CDOT event';
-    var desc=String(p.description||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
-    var ts=(p.startTime&&p.startTime.time)||(p.updated)||Date.now();
-    out.push({id:id,type:classify(note,desc),lat:lat,lng:lng,note:(note+' \u2014 '+desc).slice(0,160),
-      ts:ts,status:'active',feed:true});
-  }
-  feats.forEach(function(ft){ if(!ft||!ft.geometry)return; var c=ft.geometry.coordinates; var pt=ft.geometry.type==='Point'?c:mid(c); if(pt&&pt.length>=2)push(pt[1],pt[0],ft.properties||{}); });
-  return out;
+function parseFeed(j){
+  var items=[];
+  try{
+    var feats=(j&&j.features)||j||[];
+    if(!Array.isArray(feats))feats=[];
+    feats.forEach(function(f){
+      var p=f&&f.properties||{};
+      var geom=f&&f.geometry;
+      var lat=null,lng=null;
+      if(geom&&geom.type==='Point'){lng=geom.coordinates[0];lat=geom.coordinates[1];}
+      else if(geom&&geom.type==='GeometryCollection'&&geom.geometries&&geom.geometries[0]&&geom.geometries[0].type==='Point'){lng=geom.geometries[0].coordinates[0];lat=geom.geometries[0].coordinates[1];}
+      if(lat==null)return;
+      var type=(String(p.eventClassification||p.classification||'').toLowerCase().indexOf('closure')>=0)?'lane_closure':'hazard';
+      items.push({id:'f'+(p.id||p.objectid||Math.random()).toString().replace(/[^a-z0-9]/gi,''),type:type,
+        lat:lat,lng:lng,note:String(p.eventType||p.description||p.headline||'511 report').slice(0,120),
+        ts:p.createdDate||p.startDate||Date.now(),status:'active',feed:true});
+    });
+  }catch(e){}
+  feedItems=items; feedSync=Date.now(); feedNote=''; refresh();
 }
-setInterval(function(){ if(feedOn) syncFeed(); },300000);
 refresh();
 })();
 </script>
