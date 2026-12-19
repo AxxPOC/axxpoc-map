@@ -67,8 +67,6 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .maplibregl-ctrl-group{background:#1c2126!important}
 .maplibregl-ctrl-group button{background:#1c2126!important}
 .maplibregl-ctrl-attrib{background:rgba(23,27,31,.8)!important;color:#6b7568!important;font-size:9.5px}
-.maplibregl-ctrl-attrib{width:26px!important;height:26px!important;overflow:hidden!important;padding:2px 24px 2px 0!important;border-radius:13px!important}
-.maplibregl-ctrl-attrib.xopen{width:auto!important;height:auto!important}
 .maplibregl-ctrl-attrib a{color:#8a9587!important}
 #burger{width:44px;height:44px;flex:0 0 44px;margin-top:1px;background:rgba(26,31,36,.95);border:1px solid #333a41;
   border-radius:12px;color:#e8edf2;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
@@ -115,6 +113,13 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .spd-sign{width:46px;height:56px;background:#fff;border:3px solid #15181d;border-radius:9px;color:#111;display:flex;align-items:center;justify-content:center;font:800 22px/1 'Open Sans',sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .spd-cur{color:#fff;font:800 30px/1 'Open Sans',sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .spd-cur small{display:block;font:600 9px/1 'Open Sans',sans-serif;color:#9aa7a0;letter-spacing:1px;margin-top:3px}
+
+/* map credits chip: collapsed by default, tap (i) to open */
+#crd{position:fixed;right:10px;bottom:88px;z-index:40;display:flex;align-items:center;background:rgba(23,27,31,.85);border-radius:13px;height:24px;max-width:calc(100vw - 24px)}
+#crd.open{height:24px}
+#crdb{border:none;background:none;color:#8a9587;font-size:12px;font-weight:700;cursor:pointer;width:24px;height:24px;line-height:24px;text-align:center;padding:0}
+#crdx{color:#6b7568;font-size:9.5px;padding:0 10px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crdx a{color:#8a9587}
 </style>
 </head>
 <body>
@@ -226,7 +231,7 @@ var store=loadLs('axpoc_map_v1',{reports:[],cleared:{}}), auth=loadLs('axpoc_map
 var proto=new pmtiles.Protocol({metadata:true});
 maplibregl.addProtocol('pmtiles',proto.tile);
 var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:5,maxZoom:16.5,attributionControl:false});
-map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');try{var _att=document.querySelector('.maplibregl-ctrl-attrib');if(_att){_att.setAttribute('data-pxth-credits','v17');_att.classList.remove('maplibregl-compact-show');_att.removeAttribute('open');var _ab=_att.querySelector('.maplibregl-ctrl-attrib-button');if(_ab)_ab.addEventListener('click',function(){setTimeout(function(){_att.classList.toggle('xopen',_att.classList.contains('maplibregl-compact-show'));},0);});}}catch(e){}
+
 map.addControl(new maplibregl.NavigationControl(),'bottom-right');
 var geo=new maplibregl.GeolocateControl({trackUserLocation:true});
 map.addControl(geo,'bottom-right');
@@ -611,5 +616,8 @@ buildCvChips();
 if(spd.demo)startNav();
 </script>
 
-</body>
+<div id="crd"><button id="crdb" aria-label="Map data credits" title="Map data credits">ⓘ</button><span id="crdx" hidden>© <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div><script>
+(function(){var c=document.getElementById('crd'),b=document.getElementById('crdb'),x=document.getElementById('crdx');if(!c||!b||!x)return;b.addEventListener('click',function(){x.hidden=!x.hidden;});
+})();
+</script></body>
 </html>
