@@ -72,6 +72,8 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
   border-right:1px solid #333a41;transform:translateX(-102%);transition:transform .22s ease;display:flex;flex-direction:column;
   box-shadow:6px 0 24px rgba(0,0,0,.5)}
 #drawer.open{transform:translateX(0)}
+#map .maplibregl-ctrl-attrib{display:none!important}
+#dabout{padding:10px 16px;border-top:1px solid #262c31;color:#7d8878;font-size:10.5px;letter-spacing:.3px}
 #scrim{position:absolute;inset:0;z-index:24;background:rgba(0,0,0,.35);display:none}
 #brand{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #262c31}
 #brand img{width:38px;height:38px;border-radius:10px}
@@ -162,7 +164,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.9 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.10 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -179,6 +181,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div class="ditem" id="miTrip"><span class="ic">&#128506;</span>Plan a trip</div>
     <div id="tripList"></div>
   </div>
+  <div id="dabout">Map data &copy; OpenStreetMap contributors &middot; Imagery &copy; Esri</div>
   <div id="dftr"><div class="ditem" id="miDl"><span class="ic">&#10515;</span>Download app</div><div class="ditem" id="miSet"><span class="ic">&#9881;</span>Settings</div></div>
 </div>
 <div class="sheet2" id="tsheet">
@@ -286,6 +289,8 @@ var store=loadLs('axpoc_map_v1',{reports:[],cleared:{}}), auth=loadLs('axpoc_map
 var proto=new pmtiles.Protocol({metadata:true});
 maplibregl.addProtocol('pmtiles',proto.tile);
 var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:2,maxZoom:16.5,attributionControl:false});
+try{var _ac=document.querySelector('.maplibregl-ctrl-attrib');if(_ac&&_ac.parentNode)_ac.parentNode.removeChild(_ac);}catch(e){}
+map.on('load',function(){try{var _ac2=document.querySelector('.maplibregl-ctrl-attrib');if(_ac2&&_ac2.parentNode)_ac2.parentNode.removeChild(_ac2);}catch(e){}});
 
 map.addControl(new maplibregl.NavigationControl(),'bottom-right');
 var geo=new maplibregl.GeolocateControl({trackUserLocation:true,showUserLocation:false,showAccuracyCircle:false});
