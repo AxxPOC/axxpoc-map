@@ -107,7 +107,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .sw2.on:after{left:22px}
 .des{background:#2a3138;color:#e8edf2;border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
 .des.on{background:#b6ff2e;color:#171b1f}
-#spdw{position:absolute;left:14px;bottom:24px;z-index:10;display:flex;align-items:center;gap:10px}
+#spdw{position:absolute;right:14px;top:108px;z-index:10;display:flex;align-items:center;gap:10px}
 .spdwrap{display:flex;box-shadow:0 4px 14px rgba(0,0,0,.55);border-radius:10px}
 .spd-sign{width:54px;background:#fff;border:3px solid #3a3a3a;border-right:1px solid #3a3a3a;border-radius:10px 0 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px;box-sizing:border-box}
 .spd-sign .sl{font:800 7.5px/1.25 'Open Sans',sans-serif;color:#000;text-align:center;letter-spacing:.4px}
@@ -118,7 +118,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .spd-cur .yv{background:#000;border:2.5px solid #7cfc00;border-radius:8px;color:#fff;font:800 22px/1 'Open Sans',sans-serif;padding:5px 9px;min-width:42px;box-sizing:border-box;text-align:center;box-shadow:0 0 9px rgba(124,252,0,.4)}
 .spd-cur .ym{font:800 9px/1 'Open Sans',sans-serif;color:#fff;letter-spacing:1px}
 /* compass (live heading) */
-#cmpw{position:absolute;left:14px;bottom:126px;z-index:10;display:block}
+#cmpw{position:absolute;left:14px;top:108px;z-index:10;display:block}
 #cmp{width:88px;height:88px;border-radius:50%;background:linear-gradient(145deg,#f2f5f8,#aeb6bf 55%,#dfe4ea);box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 0 3px rgba(255,255,255,.7);padding:5px;box-sizing:border-box}
 #cmpface{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 38%,#23272d,#0b0d10 75%);position:relative;overflow:hidden}
 #cmpdial{position:absolute;inset:0;transition:transform .3s linear}
@@ -162,7 +162,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.8 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.9 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -318,7 +318,7 @@ function updLocMarker(pos){
         var b=Math.atan2(dLon,dLat)*180/Math.PI;hd=(b+360)%360;}}
     locPrev={lat:lat,lng:lng,t:pos.timestamp};
     if(hd!=null&&!isNaN(hd)){var r=locMk.getElement().querySelector('.locRot');if(r)r.style.transform='rotate('+hd+'deg)';updCompass(hd);}
-    else if(!nav.on)cmpHide();
+    else if(!nav.on&&!cmpOn())cmpHide();
   }catch(e){}
 }
 map.on('geolocate',function(e){updLocMarker(e);});
@@ -720,7 +720,7 @@ function renderAcct(){
   var a=document.getElementById('acct');
   if(auth&&auth.token){
     var ini=((auth.un||auth.name||auth.email||'?').charAt(0)).toUpperCase();
-    a.innerHTML='<div id="avtar">'+ini+'</div><div><div class="nm">'+(auth.un?'@'+auth.un:(auth.name||auth.email.split('@')[0]))+'</div><div class="em">'+auth.email+'</div></div>';
+    a.innerHTML='<div id="avtar">'+(auth.pfp?'<img src="'+auth.pfp+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover"/>':ini)+'</div><div><div class="nm">'+(auth.un?'@'+auth.un:(auth.name||auth.email.split('@')[0]))+'</div><div class="em">'+auth.email+'</div></div>';
   } else {
     a.innerHTML='<div id="avtar">?</div><div style="flex:1"><div class="nm">Not signed in</div><div class="em">Your reports sync across devices when you sign in</div></div><button id="acctIn" style="margin-top:8px;background:#2a3138;color:#e8edf2;border:1px solid #3a434b;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer">Sign in</button>';try{document.getElementById('acctIn').onclick=openAsheet;}catch(e){}
   }
@@ -870,14 +870,14 @@ document.getElementById('aGo').onclick=function(){
     var body={email:email,password:pw,name:document.getElementById('aName').value.trim(),username:document.getElementById('aUn').value.trim()};
     apiPost('/api/signup',body,function(j){
       btn.disabled=false;
-      if(j&&j.ok){auth={token:j.token,email:j.email,name:j.name||'',un:j.un||''};saveAuthObj();
+      if(j&&j.ok){auth={token:j.token,email:j.email,name:j.name||'',un:j.un||''};saveAuthObj();apiPost('/api/me',{token:auth.token},function(mj){if(mj&&mj.ok){auth.pfp=mj.pfp||'';if(mj.un)auth.un=mj.un;saveAuthObj();renderAcct();renderAcctSet();}});
         document.getElementById('asheet').style.display='none';renderAcct();renderAcctSet();
         toast(j.un?('Welcome, @'+j.un):'Account created');}
       else{err.textContent=(j&&j.error)||'Could not create the account.';err.style.display='block';}});
   }else{
     apiPost('/api/login',{email:email,password:pw},function(j){
       btn.disabled=false;
-      if(j&&j.ok){auth={token:j.token,email:j.email,name:j.name||'',un:j.un||''};saveAuthObj();
+      if(j&&j.ok){auth={token:j.token,email:j.email,name:j.name||'',un:j.un||''};saveAuthObj();apiPost('/api/me',{token:auth.token},function(mj){if(mj&&mj.ok){auth.pfp=mj.pfp||'';if(mj.un)auth.un=mj.un;saveAuthObj();renderAcct();renderAcctSet();}});
         document.getElementById('asheet').style.display='none';renderAcct();renderAcctSet();
         toast(j.un?('Welcome back, @'+j.un):'Signed in');}
       else{err.textContent=(j&&j.error)||'Could not sign in.';err.style.display='block';}});
@@ -886,12 +886,21 @@ function renderAcctSet(){
   var b=document.getElementById('acctBody');if(!b)return;
   if(auth&&auth.token){
     b.innerHTML='<div style="padding:4px 2px 10px"><div style="font-weight:700;font-size:13.5px;color:#dfe5ea">'+(auth.un?'@'+auth.un:(auth.name||'Signed in'))+'</div><div style="color:#8d97a0;font-size:11.5px;margin-top:2px;word-break:break-all">'+auth.email+'</div></div>'+
+      '<div class="setrow">Profile picture<button class="des" id="pfpEdit">'+(auth.pfp?'Change':'Choose')+'</button></div>'+
+      '<div id="pfpRow" style="display:flex;align-items:center;gap:10px;padding:6px 2px 10px">'+
+      '<div id="pfpPrev" style="width:44px;height:44px;border-radius:50%;background:#2a3138;border:1px solid #3a434b;overflow:hidden;flex:none">'+(auth.pfp?'<img src="'+auth.pfp+'" style="width:100%;height:100%;object-fit:cover"/>':'')+'</div>'+
+      '<input type="file" id="pfpFile" accept="image/*" style="display:none"/>'+
+      '<button class="des" id="pfpDel" style="display:'+(auth.pfp?'inline-block':'none')+'">Remove</button>'+
+      '</div>'+
       '<div class="setrow">Username<button class="des" id="unEdit">Change</button></div>'+
       '<div id="unPanel" style="display:none;padding:4px 0 8px">'+
       '<input class="inp" id="unInp" maxlength="20" autocomplete="off" style="margin:6px 0 4px"/>'+
       '<div id="unStat" style="font-size:11.5px;color:#7d8878;margin:0 2px 6px"></div>'+
       '<div class="srow2"><button class="des" id="unSave">Save username</button><button class="des" id="unX">Cancel</button></div></div>'+
       '<div class="srow2" style="margin-top:10px"><button class="des" id="aOut">Sign out</button></div>';
+    document.getElementById('pfpEdit').onclick=function(){document.getElementById('pfpFile').click();};
+    document.getElementById('pfpFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var S=128,c=document.createElement('canvas');c.width=S;c.height=S;var x=c.getContext('2d');var sc=Math.max(S/im.width,S/im.height);var w=im.width*sc,h=im.height*sc;x.drawImage(im,(S-w)/2,(S-h)/2,w,h);var d=c.toDataURL('image/jpeg',0.82);if(d.length>29000){toast('Picture too large, try a smaller one');return;}apiPost('/api/pfp',{token:auth.token,p:d},function(j){if(j&&j.ok){auth.pfp=j.pfp||d;saveAuthObj();renderAcctSet();renderAcct();toast('Profile picture saved');}else{toast((j&&j.error)||'Could not save the picture');}});};im.src=fr.result;};fr.readAsDataURL(f);};
+    document.getElementById('pfpDel').onclick=function(){apiPost('/api/pfp',{token:auth.token,p:''},function(j){if(j&&j.ok){auth.pfp='';saveAuthObj();renderAcctSet();renderAcct();toast('Picture removed');}});};
     document.getElementById('unEdit').onclick=function(){var pn=document.getElementById('unPanel');pn.style.display='block';var i2=document.getElementById('unInp');i2.value=auth.un||'';unCheckStat(i2,document.getElementById('unStat'));};
     document.getElementById('unX').onclick=function(){document.getElementById('unPanel').style.display='none';};
     document.getElementById('unSave').onclick=function(){
@@ -910,7 +919,7 @@ function renderAcctSet(){
   }}
 renderAcctSet();
 if(auth&&auth.token){apiPost('/api/me',{token:auth.token},function(j){
-  if(j&&j.ok){auth.un=j.un||auth.un||'';auth.name=j.name||auth.name||'';saveAuthObj();}
+  if(j&&j.ok){auth.un=j.un||auth.un||'';auth.name=j.name||auth.name||'';auth.pfp=j.pfp||'';saveAuthObj();}
   else{auth=null;saveAuthObj();}
   renderAcct();renderAcctSet();});}
 
@@ -1053,12 +1062,15 @@ buildCvChips();
 if(spd.demo)startNav();
 
 /* ===== always-on HUD: speed, limit, compass, street ===== */
+var bgCentered=false;
 if(!spd.j&&!spd.demo){fetch('speedlimits.json').then(function(r){return r.json();}).then(function(j){spd.j=j;buildSpdGrid();updLimit(spd.lastLat,spd.lastLng);}).catch(function(){});}
 if(navigator.geolocation){navigator.geolocation.watchPosition(function(p){
   var mph=null;
   if(p.coords.speed!=null&&!isNaN(p.coords.speed))mph=Math.max(0,Math.min(99,Math.round(p.coords.speed*2.23694)));
   if(mph!=null){var sv=document.getElementById('spdv');if(sv)sv.textContent=mph;}
   spd.lastLat=p.coords.latitude;spd.lastLng=p.coords.longitude;
+  try{updLocMarker({coords:p.coords,timestamp:p.timestamp});}catch(e){}
+  if(!bgCentered){bgCentered=true;try{map.easeTo({center:[p.coords.longitude,p.coords.latitude],duration:900});}catch(e){}}
   if(p.coords.heading!=null&&!isNaN(p.coords.heading))updCompass(p.coords.heading);
   updLimit(spd.lastLat,spd.lastLng);
   updStreet(spd.lastLat,spd.lastLng);
