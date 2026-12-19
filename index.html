@@ -107,7 +107,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .sw2.on:after{left:22px}
 .des{background:#2a3138;color:#e8edf2;border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
 .des.on{background:#b6ff2e;color:#171b1f}
-#spdw{position:absolute;left:14px;bottom:24px;z-index:10;display:none;align-items:center;gap:10px}
+#spdw{position:absolute;left:14px;bottom:24px;z-index:10;display:flex;align-items:center;gap:10px}
 .spdwrap{display:flex;box-shadow:0 4px 14px rgba(0,0,0,.55);border-radius:10px}
 .spd-sign{width:54px;background:#fff;border:3px solid #3a3a3a;border-right:1px solid #3a3a3a;border-radius:10px 0 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px;box-sizing:border-box}
 .spd-sign .sl{font:800 7.5px/1.25 'Open Sans',sans-serif;color:#000;text-align:center;letter-spacing:.4px}
@@ -118,7 +118,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
 .spd-cur .yv{background:#000;border:2.5px solid #7cfc00;border-radius:8px;color:#fff;font:800 22px/1 'Open Sans',sans-serif;padding:5px 9px;min-width:42px;box-sizing:border-box;text-align:center;box-shadow:0 0 9px rgba(124,252,0,.4)}
 .spd-cur .ym{font:800 9px/1 'Open Sans',sans-serif;color:#fff;letter-spacing:1px}
 /* compass (live heading) */
-#cmpw{position:absolute;left:14px;bottom:126px;z-index:10;display:none}
+#cmpw{position:absolute;left:14px;bottom:126px;z-index:10;display:block}
 #cmp{width:88px;height:88px;border-radius:50%;background:linear-gradient(145deg,#f2f5f8,#aeb6bf 55%,#dfe4ea);box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 0 3px rgba(255,255,255,.7);padding:5px;box-sizing:border-box}
 #cmpface{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 38%,#23272d,#0b0d10 75%);position:relative;overflow:hidden}
 #cmpdial{position:absolute;inset:0;transition:transform .3s linear}
@@ -162,7 +162,7 @@ html,body{margin:0;height:100%;background:#171b1f;font-family:'Segoe UI',system-
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.7 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.8 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -674,7 +674,7 @@ function startNav(){
     updStreet(p.coords.latitude,p.coords.longitude);
   },function(){},{enableHighAccuracy:true,maximumAge:1000,timeout:8000});
 }
-function stopNav(){spd.on=false;document.getElementById('spdw').style.display='none';if(spd.watch){navigator.geolocation.clearWatch(spd.watch);spd.watch=null;}spd.prev=null;if(nav.on)endGuidedNav();cmpHide();strShow('');}
+function stopNav(){spd.on=false;spd.prev=null;if(nav.on)endGuidedNav();}
 function buildSpdGrid(){var g={};spd.j.features.forEach(function(f,i){var cs=f.geometry.coordinates;for(var k=0;k<cs.length-1;k++){var cx=Math.floor((cs[k][0]+cs[k+1][0])/2/0.004),cy=Math.floor((cs[k][1]+cs[k+1][1])/2/0.004),key=cx+','+cy;(g[key]=g[key]||[]).push(i);}});spd.grid=g;}
 function updLimit(lat,lng){if(!spd.grid||lat==null)return;var seen={},best=null,bd=35;
  for(var dx=-3;dx<=3;dx++)for(var dy=-3;dy<=3;dy++){var key=(Math.floor(lng/0.004)+dx)+','+(Math.floor(lat/0.004)+dy),arr=spd.grid[key];if(!arr)continue;for(var i=0;i<arr.length;i++){if(seen[arr[i]])continue;seen[arr[i]]=1;var d=distToPath(lat,lng,spd.j.features[arr[i]].geometry.coordinates);if(d<bd){bd=d;best=spd.j.features[arr[i]].properties.v;}}}
@@ -722,7 +722,7 @@ function renderAcct(){
     var ini=((auth.un||auth.name||auth.email||'?').charAt(0)).toUpperCase();
     a.innerHTML='<div id="avtar">'+ini+'</div><div><div class="nm">'+(auth.un?'@'+auth.un:(auth.name||auth.email.split('@')[0]))+'</div><div class="em">'+auth.email+'</div></div>';
   } else {
-    a.innerHTML='<div id="avtar">?</div><div style="flex:1"><div class="nm">Not signed in</div><div class="em">Your reports sync across devices when you sign in</div></div>';
+    a.innerHTML='<div id="avtar">?</div><div style="flex:1"><div class="nm">Not signed in</div><div class="em">Your reports sync across devices when you sign in</div></div><button id="acctIn" style="margin-top:8px;background:#2a3138;color:#e8edf2;border:1px solid #3a434b;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer">Sign in</button>';try{document.getElementById('acctIn').onclick=openAsheet;}catch(e){}
   }
 }
 /* plan a trip */
@@ -822,7 +822,6 @@ function streetFromPhoton(lat,lng,cb){
     var p=j&&j.features&&j.features[0]&&j.features[0].properties;cb(p?(p.street||p.name||''):'');
   }).catch(function(){cb('');});}
 function updStreet(lat,lng){
-  if(!spd.on){strShow('');return;}
   var si=Math.max(0,(nav.si||0)-1);
   var navName=(nav.on&&nav.steps&&nav.steps[si]&&nav.steps[si].name)?nav.steps[si].name:null;
   if(navName){strShow(navName);return;}
@@ -847,7 +846,7 @@ function aMode(m){
   document.getElementById('aSignup').style.display=m==='up'?'block':'none';
   document.getElementById('aSwitch').textContent=m==='up'?'Already have an account? Sign in':'New here? Create an account';
   document.getElementById('aErr').style.display='none';}
-function openAsheet(){ssheet.style.display='none';aMode('in');document.getElementById('asheet').style.display='block';}
+function openAsheet(){try{drawer.classList.remove('open');scrim.style.display='none';}catch(e){}ssheet.style.display='none';aMode('in');document.getElementById('asheet').style.display='block';}
 document.getElementById('aSwitch').onclick=function(){aMode(aModeCur==='in'?'up':'in');};
 document.getElementById('aCancel').onclick=function(){document.getElementById('asheet').style.display='none';};
 function unCheckStat(inp,statEl){
@@ -1052,6 +1051,36 @@ document.getElementById('cvDel').onclick=function(){if(!cvSel)return;cvDel(cvSel
 cvOpen().then(function(db){cvdb=db;if(!db)return;var st=db.transaction('clips').objectStore('clips');var rq=st.getAllKeys();rq.onsuccess=function(){(rq.result||[]).forEach(function(k){have[k]=true;});};});
 buildCvChips();
 if(spd.demo)startNav();
+
+/* ===== always-on HUD: speed, limit, compass, street ===== */
+if(!spd.j&&!spd.demo){fetch('speedlimits.json').then(function(r){return r.json();}).then(function(j){spd.j=j;buildSpdGrid();updLimit(spd.lastLat,spd.lastLng);}).catch(function(){});}
+if(navigator.geolocation){navigator.geolocation.watchPosition(function(p){
+  var mph=null;
+  if(p.coords.speed!=null&&!isNaN(p.coords.speed))mph=Math.max(0,Math.min(99,Math.round(p.coords.speed*2.23694)));
+  if(mph!=null){var sv=document.getElementById('spdv');if(sv)sv.textContent=mph;}
+  spd.lastLat=p.coords.latitude;spd.lastLng=p.coords.longitude;
+  if(p.coords.heading!=null&&!isNaN(p.coords.heading))updCompass(p.coords.heading);
+  updLimit(spd.lastLat,spd.lastLng);
+  updStreet(spd.lastLat,spd.lastLng);
+},function(){},{enableHighAccuracy:true,maximumAge:2000,timeout:15000});}
+
+/* ===== long-press waypoint ===== */
+var wpEl=null;
+function dropWaypoint(lon,lat){
+  if(wpEl)wpEl.remove();
+  wpEl=new maplibregl.Marker({color:'#ffb020'}).setLngLat([lon,lat]).addTo(map);
+  openPlaceCard({lat:lat,lon:lon,name:'Dropped pin',sub:''});
+  try{fetch('https://photon.komoot.io/reverse?lon='+lon+'&lat='+lat+'&limit=1').then(function(r){return r.json();}).then(function(j){var f=j&&j.features&&j.features[0];if(f&&pcItem&&pcItem.lat===lat&&pcItem.lon===lon){var pr=f.properties||{};var nm=pr.name||pr.street||'Dropped pin';var sub=[pr.street,pr.city].filter(Boolean).join(', ');document.getElementById('pcT').textContent=nm;pcItem.name=nm;if(sub)document.getElementById('pcS').textContent=sub;}}).catch(function(){});}catch(e){}
+}
+var lpT=null,lpXY=null;
+var mcv=map.getCanvas();
+function lpEnd(x,y){if(lpT&&Date.now()-lpT>600){var r=mcv.getBoundingClientRect();var ll=map.unproject([x-r.left,y-r.top]);dropWaypoint(ll.lng,ll.lat);}lpT=null;lpXY=null;}
+mcv.addEventListener('mousedown',function(e){lpT=Date.now();lpXY=[e.clientX,e.clientY];});
+mcv.addEventListener('mousemove',function(e){if(lpT&&lpXY&&(Math.abs(e.clientX-lpXY[0])>10||Math.abs(e.clientY-lpXY[1])>10))lpT=0;});
+mcv.addEventListener('mouseup',function(e){lpEnd(e.clientX,e.clientY);});
+mcv.addEventListener('touchstart',function(e){if(e.touches.length===1){lpT=Date.now();lpXY=[e.touches[0].clientX,e.touches[0].clientY];}else{lpT=0;}});
+mcv.addEventListener('touchmove',function(e){if(lpT&&lpXY&&e.touches.length===1&&(Math.abs(e.touches[0].clientX-lpXY[0])>12||Math.abs(e.touches[0].clientY-lpXY[1])>12))lpT=0;});
+mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd(t.clientX,t.clientY);});
 </script>
 
 </div><div id="crd"><button id="crdb" aria-label="Map data credits" title="Map data credits">ⓘ</button><span id="crdx" hidden>© <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div><script>
