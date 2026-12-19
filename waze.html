@@ -223,7 +223,8 @@ function saveLs(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var store=loadLs('axpoc_map_v1',{reports:[],cleared:{}}), auth=loadLs('axpoc_map_auth',null), comm={blips:[]};
 var proto=new pmtiles.Protocol({metadata:true});
 maplibregl.addProtocol('pmtiles',proto.tile);
-var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:5,maxZoom:16.5,attributionControl:{compact:true}});
+var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:5,maxZoom:16.5,attributionControl:false});
+map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
 map.addControl(new maplibregl.NavigationControl(),'bottom-right');
 var geo=new maplibregl.GeolocateControl({trackUserLocation:true});
 map.addControl(geo,'bottom-right');
