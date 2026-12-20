@@ -163,6 +163,7 @@ body.noctl .maplibregl-ctrl-bottom-right{display:none!important}
 .res.sel,.res:hover{background:#242b31}
 
 #crdx a{color:#8a9587}
+#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#sheet,#scrim,#drawer,#strb,.maplibregl-ctrl{display:none!important}html.embcad body{overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -176,7 +177,7 @@ body.noctl .maplibregl-ctrl-bottom-right{display:none!important}
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.31 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.32 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -1294,5 +1295,79 @@ mcv.addEventListener('touchmove',function(e){if(lpT&&lpXY&&e.touches.length===1&
 mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd(t.clientX,t.clientY);});
 </script>
 
-</div></body>
+</div>
+<script>
+/* dispatcher embed mode (?embed=dispatcher): clean canvas for cad.axxpoc.com, plots CAD units + open calls */
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get('embed')!=='dispatcher')return;
+    document.documentElement.className+=' embcad';
+    var API='https://axx-express-pay.jacobuslucasbrandt.workers.dev';
+    var CADTOK='',pollT=null,UCOL={available:'#b6ff2e',enroute:'#4aa3ff',onscene:'#ffb020',unavailable:'#8a93a6'};
+    var CSITES={};
+    function ensureSrc(){
+      try{
+        if(!map.getSource('cadu')){
+          map.addSource('cadu',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+          map.addLayer({id:'cadu-dot',type:'circle',source:'cadu',paint:{'circle-radius':11,'circle-color':['get','c'],'circle-stroke-width':3,'circle-stroke-color':'#0b0f14','circle-stroke-opacity':.95}});
+          map.addLayer({id:'cadu-lab',type:'symbol',source:'cadu',minzoom:8,layout:{'text-field':['get','n'],'text-size':11,'text-offset':[0,1.7],'text-anchor':'top','text-allow-overlap':true},paint:{'text-color':'#eaf0f7','text-halo-color':'#0b0f14','text-halo-width':1.6}});
+        }
+        if(!map.getSource('cadc')){
+          map.addSource('cadc',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+          map.addLayer({id:'cadc-dot',type:'circle',source:'cadc',paint:{'circle-radius':8,'circle-color':['get','c'],'circle-stroke-width':2.5,'circle-stroke-color':'#ffffff','circle-stroke-opacity':.9}});
+          map.addLayer({id:'cadc-lab',type:'symbol',source:'cadc',minzoom:10,layout:{'text-field':['get','n'],'text-size':10.5,'text-offset':[0,1.6],'text-anchor':'top','text-allow-overlap':true},paint:{'text-color':'#ffffff','text-halo-color':'#0b0f14','text-halo-width':1.6}});
+        }
+        return true;
+      }catch(e){return false;}
+    }
+    function geoAddr(c,cb){
+      var key=c.id+'|'+(c.addr||'');
+      if(CSITES[key]!==undefined)return cb(CSITES[key]);
+      try{
+        fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(c.addr)+'&limit=1').then(function(r){return r.json();}).then(function(j){
+          var f=j&&j.features&&j.features[0];
+          var ll=f&&f.geometry&&f.geometry.coordinates?[f.geometry.coordinates[1],f.geometry.coordinates[0]]:null;
+          CSITES[key]=ll;cb(ll);
+        }).catch(function(){CSITES[key]=null;cb(null);});
+      }catch(e){CSITES[key]=null;cb(null);}
+    }
+    function draw(st){
+      if(!ensureSrc())return;
+      var uf=[],cf=[],pend=0;
+      (st.units||[]).forEach(function(u){
+        if(u.lat==null||u.lng==null)return;
+        if(u.st==='offduty')return;
+        uf.push({type:'Feature',geometry:{type:'Point',coordinates:[u.lng,u.lat]},properties:{n:(u.name||u.id)+(u.st?' · '+u.st.replace('enroute','en route'):''),c:UCOL[u.st]||'#8a93a6'}});
+      });
+      map.getSource('cadu').setData({type:'FeatureCollection',features:uf});
+      var opens=(st.calls||[]).filter(function(c){return c.status==='open';});
+      var CTCOL={crash:'#ff5a5a',fire:'#ffb020',medical:'#4aa3ff',police:'#b48aff',roadside:'#2fd6c3',towing:'#ff9d5c',security:'#ff6ac1',pi:'#7fd8ff',service:'#6ee7b7',other:'#8a93a6'};
+      opens.forEach(function(c){
+        pend++;
+        geoAddr(c,function(ll){
+          pend--;
+          if(ll)cf.push({type:'Feature',geometry:{type:'Point',coordinates:[ll[1],ll[0]]},properties:{n:c.id+' · '+(c.addr||''),c:CTCOL[c.type]||'#8a93a6'}});
+          if(pend<=0){try{map.getSource('cadc').setData({type:'FeatureCollection',features:cf});}catch(e){}}
+        });
+      });
+      if(!opens.length){try{map.getSource('cadc').setData({type:'FeatureCollection',features:[]});}catch(e){}}
+    }
+    function poll(){
+      if(!CADTOK)return;
+      try{
+        fetch(API+'/api/cad/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:CADTOK})}).then(function(r){return r.json();}).then(function(j){
+          if(j&&j.ok&&j.state)draw(j.state);
+        }).catch(function(){});
+      }catch(e){}
+    }
+    window.addEventListener('message',function(e){
+      var d=e.data||{};
+      if(d&&d.axxcad==='token'){CADTOK=d.token||'';if(!pollT){poll();pollT=setInterval(poll,10000);}else{poll();}}
+    });
+  }catch(e){}
+})();
+</script>
+
+</body>
 </html>
