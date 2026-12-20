@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.35.6 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.35.7 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -627,24 +627,21 @@ function addMarker(r){
         toast('Liked');};
     },50);
   });
+  return m;
 }
 /* community blips read (live: polled, new reports appear without reopening) */
 var blipSig='';
 function refreshBlips(){
   fetch(API+'/api/map/blips').then(function(r){return r.json();}).then(function(j){
-    try{
     if(j&&Array.isArray(j.blips)){
-      try{var dbg=document.getElementById('blipdbg');if(!dbg){dbg=document.createElement('div');dbg.id='blipdbg';dbg.style.cssText='position:fixed;top:2px;left:2px;z-index:2147483647;background:rgba(0,0,0,.85);color:#0f0;font:11px monospace;padding:3px 6px;max-width:560px;pointer-events:none';document.body.appendChild(dbg);}dbg.textContent='poll '+new Date().toISOString().slice(11,19)+' resp['+j.blips.length+']: '+j.blips.map(function(b){return String(b.id).slice(0,16)}).join(',')+' sigNew='+(JSON.stringify(j.blips)!==blipSig)+' tracked='+Object.keys(markersById).length;}catch(e){}
       var sig=JSON.stringify(j.blips);
       if(sig===blipSig)return;blipSig=sig;
       comm.blips=j.blips;
       var live={};
       comm.blips.forEach(function(b){if(store.cleared[b.id]||!TYPES[b.type])return;live[b.id]=1;if(!markersById[b.id]){try{addMarker(Object.assign({local:false},b));}catch(e){}}});
-      Object.keys(markersById).forEach(function(id){if(!live[id]&&store.reports.every(function(r){return String(r.id)!==String(id);})){try{markersById[id].remove();}catch(e){}delete markersById[id];}});
-      try{console.log('[blips]',Date.now()%100000,'resp:',j.blips.map(function(b){return b.id+(b.clr?'*CLR':'')}).join(','),'| tracked:',Object.keys(markersById).join(','));}catch(e){}
+      Object.keys(markersById).forEach(function(id){if(!live[id]&&store.reports.every(function(r){return String(r.id)!==String(id);})){var mk=markersById[id];try{if(mk&&mk.remove)mk.remove();}catch(e){}delete markersById[id];}});
     }
-    }catch(e){try{console.log('[blips] ERR',e&&e.message);}catch(e2){}}
-  }).catch(function(e){try{console.log('[blips] fetch err',e&&e.message);}catch(e2){}});
+  }).catch(function(){});
 }
 refreshBlips();
 map.on('load',renderBlips);
