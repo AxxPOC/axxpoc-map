@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>maptest</title>
+<style>body{margin:0;background:#0b0f14;font:13px/1.4 ui-monospace,Menlo,monospace;color:#eaf0f7}#bar{position:fixed;top:0;left:0;right:0;z-index:20;background:#101418;border-bottom:1px solid #2f5a75;padding:6px 10px;white-space:pre-wrap}iframe{position:absolute;top:34px;left:0;width:100%;height:calc(100% - 34px);border:0}</style></head>
+<body><div id="bar">booting…</div>
+<iframe id="m" src="/?embed=dispatcher&v=46" allow="geolocation"></iframe>
+<script>
+var h=location.hash.replace(/^#/,'');var parts=h.split('|');var TOK=parts[0]||'';var UN=parts[1]||'';var BAR=document.getElementById('bar');var F=document.getElementById('m');
+function post(){try{F.contentWindow.postMessage({axxcad:'token',token:TOK,uname:UN},'*');}catch(e){}}
+F.addEventListener('load',function(){post();setTimeout(post,1500);setTimeout(post,4000);});
+setTimeout(post,6000);
+function st(){var o='';try{var x=new XMLHttpRequest();x.open('POST','https://axx-express-pay.jacobuslucasbrandt.workers.dev/api/cad/state',false);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify({token:TOK}));var j=JSON.parse(x.responseText);if(j&&j.ok&&j.state){var us=(j.state.units||[]).map(function(u){return (u.name||u.id)+' '+(u.st||'')+' lat='+u.lat+' lng='+u.lng+' calls='+((u.calls||[]).join(','))+' seen='+(u.seen?('+'+Math.round((Date.now()-u.seen)/1000))+'s':'-');});o='units:'+(j.state.units||[]).length+'\n'+us.join('\n');}else o='state resp: '+x.responseText.slice(0,120);}catch(e){o='st err: '+e;}BAR.textContent='maptest · tok='+(TOK?TOK.slice(0,6)+'…':'NONE')+' · '+o;}
+st();setInterval(st,5000);
+</script></body></html>
