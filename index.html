@@ -1527,7 +1527,8 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
         else if(a==='call')dpPick(r,'ASSIGN A CALL',((CST&&CST.calls)||[]).filter(function(x){return x.status==='open';}),function(x){return dpe(x.id)+' \u00b7 '+dpe(x.type||'')+' \u00b7 '+dpe(String(x.addr||'').slice(0,34));},function(x){dpLink(r,x.id);},'No open calls');
         else if(a==='unit')dpPick(r,'ASSIGN A UNIT',((CST&&CST.units)||[]).filter(function(x){return x.st!=='offduty';}),function(x){return dpe(x.name||x.id)+' \u00b7 '+dpe(x.st||'');},function(x){dpApi('/api/cad/action',{kind:'dispatch',unitId:x.id,lat:r.lat,lng:r.lng}).then(function(j){if(j.ok){try{poll();}catch(e2){}toast((x.name||'Unit')+' dispatched to blip');}else{toast(j.error||'Could not dispatch');}});},'No units on duty');
         else if(a==='rm'){
-          try{store.cleared=store.cleared||{};store.cleared[r.id]=Date.now();if(typeof saveLs==='function')saveLs('axpoc_map_v1',store);}catch(e2){}
+          try{store.cleared=store.cleared||{};store.cleared[r.id]=Date.now();(store.reports||[]).forEach(function(x){if(String(x.id)===String(r.id))x.status='cleared';});if(typeof saveLs==='function')saveLs('axpoc_map_v1',store);}catch(e2){}
+          try{if(typeof markersById!=='undefined'&&markersById[r.id]){markersById[r.id].remove();delete markersById[r.id];}}catch(e2){}
           fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:r.by||'dispatcher',clr:1})}).then(function(){try{poll();}catch(e2){}toast('Blip removed');}).catch(function(){toast('Could not remove blip');});
         }
       });
