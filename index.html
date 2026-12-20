@@ -1364,15 +1364,20 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       try{map.getSource('caddestline').setData({type:'FeatureCollection',features:dlf});}catch(e){}
       var opens=(st.calls||[]).filter(function(c){return c.status==='open';});
       var CTCOL={crash:'#ff5a5a',fire:'#ffb020',medical:'#4aa3ff',police:'#b48aff',roadside:'#2fd6c3',towing:'#ff9d5c',security:'#ff6ac1',pi:'#7fd8ff',service:'#6ee7b7',other:'#8a93a6'};
+      var alft=0;
+      function setCadc(){try{map.getSource('cadc').setData({type:'FeatureCollection',features:cf});}catch(e){}}
       opens.forEach(function(c){
-        pend++;
-        geoAddr(c,function(ll){
-          pend--;
-          if(ll)cf.push({type:'Feature',geometry:{type:'Point',coordinates:[ll[1],ll[0]]},properties:{n:c.id+' · '+(c.addr||''),c:CTCOL[c.type]||'#8a93a6'}});
-          if(pend<=0){try{map.getSource('cadc').setData({type:'FeatureCollection',features:cf});}catch(e){}}
+        var ll=(isFinite(c.lat)&&isFinite(c.lng))?[c.lng,c.lat]:null;
+        var pr={n:c.id+' · '+(c.addr||''),c:CTCOL[c.type]||'#8a93a6',id:c.id,ty:c.type,ad:c.addr||''};
+        if(ll){cf.push({type:'Feature',geometry:{type:'Point',coordinates:ll},properties:pr});return;}
+        alft++;pend++;
+        geoAddr(c,function(gll){
+          pend--;alft--;
+          if(gll)cf.push({type:'Feature',geometry:{type:'Point',coordinates:[gll[1],gll[0]]},properties:pr});
+          if(pend<=0)setCadc();
         });
       });
-      if(!opens.length){try{map.getSource('cadc').setData({type:'FeatureCollection',features:[]});}catch(e){}}
+      if(!alft)setCadc();
     }
     function poll(){
       if(!CADTOK)return;
@@ -1441,6 +1446,34 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       });
       setTimeout(function(){var h=function(ev){if(dpm&&!dpm.contains(ev.target)){closeDp();document.removeEventListener('mousedown',h,true);document.removeEventListener('touchstart',h,true);}};document.addEventListener('mousedown',h,true);document.addEventListener('touchstart',h,true);},0);
     };
+    /* call blips: tap to assign a unit, close the call, or open the call screen */
+    var cpm=null;
+    function closeCpm(){try{if(cpm){cpm.remove();cpm=null;}}catch(e){}}
+    function openCallBlipMenu(p){
+      closeDp();closeCpm();
+      cpm=document.createElement('div');cpm.className='dpmenu';
+      cpm.innerHTML='<div class="dh">'+(p.id||'')+' · '+String(p.ty||'').toUpperCase()+'</div>'
+        +(p.ad?'<div class="dh" style="opacity:.8">'+String(p.ad).slice(0,52)+'</div>':'')
+        +'<button class="di" data-a="asg">Assign a unit</button>'
+        +'<button class="di" data-a="close">Close call</button>'
+        +'<button class="di" data-a="open">Open call screen</button>'
+        +'<button class="di" data-a="x" style="color:#8a93a6">Cancel</button>';
+      document.body.appendChild(cpm);
+      cpm.style.left=Math.max(8,Math.min(window.innerWidth/2-96,window.innerWidth-192))+'px';
+      cpm.style.top=Math.max(8,Math.min(window.innerHeight/2-110,window.innerHeight-218))+'px';
+      cpm.addEventListener('click',function(e){
+        var t=e.target.closest('.di');if(!t)return;
+        var a=t.getAttribute('data-a');closeCpm();
+        if(!a||a==='x')return;
+        try{window.parent.postMessage({axxmap:'callact',act:a,callId:p.id},'*');}catch(e){}
+      });
+      setTimeout(function(){var h=function(ev){if(cpm&&!cpm.contains(ev.target)){closeCpm();document.removeEventListener('mousedown',h,true);document.removeEventListener('touchstart',h,true);}};document.addEventListener('mousedown',h,true);document.addEventListener('touchstart',h,true);},0);
+    }
+    ['cadc-dot','cadc-lab'].forEach(function(l){
+      map.on('click',l,function(e){var f=(e.features||[])[0];if(!f)return;e.preventDefault();openCallBlipMenu(f.properties);});
+      map.on('mouseenter',l,function(){map.getCanvas().style.cursor='pointer';});
+      map.on('mouseleave',l,function(){map.getCanvas().style.cursor='';});
+    });
   }catch(e){}
 })();
 </script>
