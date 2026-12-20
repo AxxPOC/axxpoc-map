@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.35.8 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.35.9 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -1503,7 +1503,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     function dpPlace(){var c=dpCenter();dpm.style.left=c[0]+'px';dpm.style.top=c[1]+'px';}
     window.dpBlipMenu=function(bid){
       closeDp();
-      var r=null;(comm.blips||[]).forEach(function(b){if(String(b.id)===String(bid))r=b;});
+      var r=null;(comm.blips||[]).forEach(function(b){if(String(b.id)===String(bid))r=b;});if(!r)(store.reports||[]).forEach(function(b){if(String(b.id)===String(bid))r=b;});
       if(!r)return;
       var T2=TYPES[r.type]||TYPES.hazard;
       dpm=document.createElement('div');dpm.className='dpmenu';
