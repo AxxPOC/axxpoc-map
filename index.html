@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.36.12 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.36.13 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -1362,6 +1362,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     function geoAddr(c,cb){
       var key=c.id+'|'+(c.addr||'');
       if(CSITES[key]!==undefined)return cb(CSITES[key]);
+      if(isFinite(parseFloat(c.lat))&&isFinite(parseFloat(c.lng))){var ll=[parseFloat(c.lat),parseFloat(c.lng)];CSITES[key]=ll;return cb(ll);}
       var q=c.addr||'';
       if(!/colorado|,\s*co\b/i.test(q))q+=', Colorado Springs, CO';
       try{
