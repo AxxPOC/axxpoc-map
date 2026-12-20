@@ -617,7 +617,7 @@ function addMarker(r){
   var emb=(document.documentElement.className||'').indexOf('embcad')>=0;
   if(!emb)m.setPopup(p);
   m.getElement().addEventListener('click',function(){
-    if(emb&&window.dpBlipMenu){try{window.dpBlipMenu(r.id);}catch(e){}return;}
+    if(emb&&window.dpBlipMenu){try{window.dpBlipMenu(r.id,m);}catch(e){}return;}
     setTimeout(function(){
       var a=document.getElementById('clr'+r.id);
       if(a)a.onclick=function(ev){ev.preventDefault();store.cleared[r.id]=Date.now();saveLs('axpoc_map_v1',store);m.remove();try{fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:(auth&&(auth.un||auth.name||auth.email))||'public',clr:1})}).catch(function(){});}catch(e2){}};
@@ -641,7 +641,7 @@ function refreshBlips(){
       comm.blips=j.blips;
       var live={};
       comm.blips.forEach(function(b){if(store.cleared[b.id]||!TYPES[b.type])return;live[b.id]=1;if(!markersById[b.id]){try{addMarker(Object.assign({local:false},b));}catch(e){}}});
-      Object.keys(markersById).forEach(function(id){if(!live[id]&&store.reports.every(function(r){return String(r.id)!==String(id);})){var mk=markersById[id];try{if(mk&&mk.remove)mk.remove();}catch(e){}delete markersById[id];}});
+      Object.keys(markersById).forEach(function(id){if(!live[id]&&store.reports.every(function(rr){return String(rr.id)!==String(id)||rr.status==='cleared'||store.cleared[rr.id];})){var mk=markersById[id];try{if(mk&&mk.remove)mk.remove();}catch(e){}delete markersById[id];}});
     }
   }).catch(function(){});
 }
@@ -1501,7 +1501,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     function dpOutside(el){setTimeout(function(){var h=function(ev){if(el&&!el.contains(ev.target)){el.remove();document.removeEventListener('mousedown',h,true);document.removeEventListener('touchstart',h,true);}};document.addEventListener('mousedown',h,true);document.addEventListener('touchstart',h,true);},0);}
     function dpCenter(){var L=Math.max(8,Math.min(window.innerWidth/2-110,window.innerWidth-236));var T=Math.max(8,Math.min(window.innerHeight/2-130,window.innerHeight-270));return [L,T];}
     function dpPlace(){var c=dpCenter();dpm.style.left=c[0]+'px';dpm.style.top=c[1]+'px';}
-    window.dpBlipMenu=function(bid){
+    window.dpBlipMenu=function(bid,mk){
       closeDp();
       var r=null;(comm.blips||[]).forEach(function(b){if(String(b.id)===String(bid))r=b;});if(!r)(store.reports||[]).forEach(function(b){if(String(b.id)===String(bid))r=b;});
       if(!r)return;
@@ -1528,7 +1528,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
         else if(a==='unit')dpPick(r,'ASSIGN A UNIT',((CST&&CST.units)||[]).filter(function(x){return x.st!=='offduty';}),function(x){return dpe(x.name||x.id)+' \u00b7 '+dpe(x.st||'');},function(x){dpApi('/api/cad/action',{kind:'dispatch',unitId:x.id,lat:r.lat,lng:r.lng}).then(function(j){if(j.ok){try{poll();}catch(e2){}toast((x.name||'Unit')+' dispatched to blip');}else{toast(j.error||'Could not dispatch');}});},'No units on duty');
         else if(a==='rm'){
           try{store.cleared=store.cleared||{};store.cleared[r.id]=Date.now();(store.reports||[]).forEach(function(x){if(String(x.id)===String(r.id))x.status='cleared';});if(typeof saveLs==='function')saveLs('axpoc_map_v1',store);}catch(e2){}
-          try{if(typeof markersById!=='undefined'&&markersById[r.id]){markersById[r.id].remove();delete markersById[r.id];}}catch(e2){}
+          try{if(mk&&mk.remove)mk.remove();}catch(e3){}try{if(typeof markersById!=='undefined'&&markersById[r.id]){markersById[r.id].remove();delete markersById[r.id];}}catch(e2){}
           fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:r.by||'dispatcher',clr:1})}).then(function(){try{poll();}catch(e2){}toast('Blip removed');}).catch(function(){toast('Could not remove blip');});
         }
       });
