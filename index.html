@@ -324,7 +324,7 @@ var cmpGpsAt=0,devHeading=null;
 }catch(e){}})();
 var proto=new pmtiles.Protocol({metadata:true});
 maplibregl.addProtocol('pmtiles',proto.tile);
-var map=new maplibregl.Map({container:'map',style:'style.json',center:[-104.821,38.865],zoom:12.3,minZoom:2,maxZoom:16.5,attributionControl:false});
+var map=new maplibregl.Map({container:'map',style:'style.json?upd='+Date.now(),center:[-104.821,38.865],zoom:12.3,minZoom:2,maxZoom:16.5,attributionControl:false});
 try{var _ac=document.querySelector('.maplibregl-ctrl-attrib');if(_ac&&_ac.parentNode)_ac.parentNode.removeChild(_ac);}catch(e){}
 map.on('load',function(){try{var _ac2=document.querySelector('.maplibregl-ctrl-attrib');if(_ac2&&_ac2.parentNode)_ac2.parentNode.removeChild(_ac2);}catch(e){}});
 
@@ -1159,7 +1159,7 @@ function readdStyle(){
 function applyDesign(name){
   design=name;saveLs('pxth_design',name);
   map.once('style.load',readdStyle);
-  map.setStyle(name==='day'?'style-day.json':name==='sat'?'style-sat.json':'style.json');
+  map.setStyle(name==='day'?'style-day.json?upd='+Date.now():name==='sat'?'style-sat.json?upd='+Date.now():'style.json?upd='+Date.now());
   document.querySelectorAll('#desrow .des').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-d')===name);});
 }
 document.querySelectorAll('#desrow .des').forEach(function(b){b.onclick=function(){applyDesign(b.getAttribute('data-d'));};});
