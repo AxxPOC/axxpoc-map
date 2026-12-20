@@ -1379,10 +1379,12 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     }
     function draw(st){
       if(!ensureSrc())return;
-      var now=Date.now(),useen={};
+      var now=Date.now(),useen={},byEm={};
+      (st.units||[]).forEach(function(u){if(u.email){var p=byEm[u.email];if(!p||((u.seen||0)>(p.seen||0)))byEm[u.email]=u;}});
       (st.units||[]).forEach(function(u){
         if(u.lat==null||u.lng==null)return;
         if(!unitStaffed(st,u))return;
+        if(u.email&&byEm[u.email]&&byEm[u.email].id!==u.id)return;
         var stale=!u.seen||((now-u.seen)>300000);
         var lk=u.st==='offduty'||stale;
         if(lk&&u.seen&&((now-u.seen)>86400000))return;
