@@ -176,7 +176,7 @@ body.noctl .maplibregl-ctrl-bottom-right{display:none!important}
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.30 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.31 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -915,9 +915,31 @@ document.getElementById('permMot').onclick=function(){
   }catch(e){pStat('permMotStat','Not supported');}
 };
 locState();motState();
-window.addEventListener('orientationchange',function(){setTimeout(function(){try{map.resize();}catch(e){}},250);});
+function fixMapSize(){
+  try{
+    var el=document.getElementById('map');
+    el.style.width=window.innerWidth+'px';
+    el.style.height=window.innerHeight+'px';
+    try{map.resize();}catch(e){}
+  }catch(e){}
+}
+function tickMapResize(){
+  fixMapSize();
+  [100,250,500,900,1400].forEach(function(ms){setTimeout(function(){fixMapSize();},ms);});
+}
+window.addEventListener('orientationchange',tickMapResize);
+window.addEventListener('resize',function(){fixMapSize();});
+window.addEventListener('load',function(){fixMapSize();});
+if(window.visualViewport){try{window.visualViewport.addEventListener('resize',function(){fixMapSize();});}catch(e){}}
 var mapRO=('ResizeObserver' in window)?new ResizeObserver(function(){try{map.resize();}catch(e){}}):null;if(mapRO)mapRO.observe(document.getElementById('map'));
-window.addEventListener('resize',function(){try{map.resize();}catch(e){}});
+setInterval(function(){
+  try{
+    var el2=document.getElementById('map');
+    var r=el2.getBoundingClientRect();
+    var c=map.getCanvas();
+    if(c&&(Math.abs(c.clientWidth-r.width)>2||Math.abs(c.clientHeight-r.height)>2)){map.resize();}
+  }catch(e){}
+},1000);
 document.getElementById('setLabels').onclick=function(){
   labelsOn=!labelsOn;this.classList.toggle('on',labelsOn);
   var L=map.getStyle().layers||[];
