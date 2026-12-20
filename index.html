@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.36.7 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.36.8 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -1399,12 +1399,13 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       var d=e.data||{};
       if(d&&d.axxcad==='token'){CADTOK=d.token||'';window.CADTOK=CADTOK;if(!pollT){poll();pollT=setInterval(poll,10000);}else{poll();}}
       if(d&&d.axxcad==='resize'){try{map.resize();}catch(e2){}}
+      if(d&&d.axxcad==='locate'){var lfn=function(p){try{map.easeTo({center:[p.coords.longitude,p.coords.latitude],zoom:Math.max(map.getZoom()||0,14),duration:900});}catch(e2){}};if(MELAST)lfn({coords:{latitude:MELAST[0],longitude:MELAST[1]}});else if(navigator.geolocation)navigator.geolocation.getCurrentPosition(lfn,function(){},{timeout:8000,enableHighAccuracy:true});}
       if(d&&d.axxmap==='refresh'){poll();}
       if(d&&d.axxmap==='respond'&&RESP)mdtRespond(d);
       if(d&&d.axxmap==='respondstop'&&RESP){try{endGuidedNav();}catch(e){}}
     });
     /* responder (MDT) mode: own GPS dot, auto directions on assignment */
-    var LPOST=0;
+    var LPOST=0,MELAST=null;
     function ensureMe(){try{if(!map.getSource('me')){map.addSource('me',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'me-dot',type:'circle',source:'me',paint:{'circle-radius':10,'circle-color':'#4aa3ff','circle-stroke-width':3.5,'circle-stroke-color':'#0b0f14','circle-stroke-opacity':.95}});map.addLayer({id:'me-lab',type:'symbol',source:'me',minzoom:8,layout:{'text-field':'YOU','text-size':10.5,'text-offset':[0,1.7],'text-anchor':'top','text-allow-overlap':true},paint:{'text-color':'#eaf0f7','text-halo-color':'#0b0f14','text-halo-width':1.6}});}return true;}catch(e){return false;}}
     function mdtRespond(d){
       var go=function(ll){try{clearDroute();}catch(e2){}try{window.parent.postMessage({axxcad:'navstart',callId:d.callId||''},'*');}catch(e2){}startGuidedNav({lat:ll[0],lon:ll[1]});};
@@ -1417,6 +1418,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       if(ensureMe()&&navigator.geolocation){
         navigator.geolocation.watchPosition(function(p){
           var la=+p.coords.latitude.toFixed(5),ln=+p.coords.longitude.toFixed(5);
+          MELAST=[la,ln];
           try{map.getSource('me').setData({type:'Feature',geometry:{type:'Point',coordinates:[ln,la]},properties:{}});}catch(e){}
           var now=Date.now();
           if(now-LPOST>20000&&CADTOK){LPOST=now;try{dpApi('/api/cad/pos',{lat:la,lng:ln});}catch(e){}}
@@ -1458,12 +1460,11 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       else go2(map.getCenter().lat,map.getCenter().lng);
     }
     window.dispMenu=function(lat,lng,x,y){
-      if(RESP)return;
       closeDp();
       dpm=document.createElement('div');dpm.className='dpmenu';
       dpm.innerHTML='<div class="dh">'+lat.toFixed(4)+', '+lng.toFixed(4)+'</div>'
         +'<button class="di" data-a="dir">Directions</button>'
-        +'<button class="di" data-a="asg">Assign unit</button>'
+        +(RESP?'':'<button class="di" data-a="asg">Assign unit</button>')
         +'<button class="di" data-a="blip">Add blip</button>'
         +'<button class="di" data-a="x" style="color:#8a93a6">Cancel</button>';
       document.body.appendChild(dpm);
@@ -1539,7 +1540,9 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       var h='<div class="dh">'+dpe(T2.label)+'</div>'
         +'<div class="dh" style="opacity:.8">'+(+r.lat).toFixed(4)+', '+(+r.lng).toFixed(4)+(r.note?' \u00b7 '+dpe(String(r.note).slice(0,44)):'')+'</div>'
         +(r.by?'<div class="dh" style="opacity:.8">Added by '+dpe(String(r.by).slice(0,30))+'</div>':'')+(r.call?'<div class="dh" style="color:#b6ff2e">Linked: '+dpe(String(r.call))+'</div>':'');
-      if(!CADTOK){h+='<div class="dh" style="opacity:.75;font-size:12px">Sign in through the CAD to use call actions</div>';}
+      h+='<button class="di" data-a="dir">Directions</button>';
+      if(RESP){}
+      else if(!CADTOK){h+='<div class="dh" style="opacity:.75;font-size:12px">Sign in through the CAD to use call actions</div>';}
       else{
         h+='<button class="di" data-a="newcall">Create call</button>'
           +'<button class="di" data-a="call">Assign call</button>'
@@ -1552,7 +1555,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       dpm.addEventListener('click',function(e){
         var t=e.target.closest('.di');if(!t)return;
         var a=t.getAttribute('data-a');closeDp();
-        if(a==='newcall')dpNewCall(r);
+        if(a==='dir')dispRoute(r.lat,r.lng);else if(a==='newcall')dpNewCall(r);
         else if(a==='call')dpPick(r,'ASSIGN A CALL',((CST&&CST.calls)||[]).filter(function(x){return x.status==='open';}),function(x){return dpe(x.id)+' \u00b7 '+dpe(x.type||'')+' \u00b7 '+dpe(String(x.addr||'').slice(0,34));},function(x){dpLink(r,x.id);},'No open calls');
         else if(a==='unit')dpPick(r,'ASSIGN A UNIT',((CST&&CST.units)||[]).filter(function(x){return x.st!=='offduty';}),function(x){return dpe(x.name||x.id)+' \u00b7 '+dpe(x.st||'');},function(x){dpApi('/api/cad/action',{kind:'dispatch',unitId:x.id,lat:r.lat,lng:r.lng}).then(function(j){if(j.ok){try{poll();}catch(e2){}toast((x.name||'Unit')+' dispatched to blip');}else{toast(j.error||'Could not dispatch');}});},'No units on duty');
         else if(a==='rm'){
