@@ -176,7 +176,7 @@ body.noctl .maplibregl-ctrl-bottom-right{display:none!important}
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.29 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.30 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -916,6 +916,8 @@ document.getElementById('permMot').onclick=function(){
 };
 locState();motState();
 window.addEventListener('orientationchange',function(){setTimeout(function(){try{map.resize();}catch(e){}},250);});
+var mapRO=('ResizeObserver' in window)?new ResizeObserver(function(){try{map.resize();}catch(e){}}):null;if(mapRO)mapRO.observe(document.getElementById('map'));
+window.addEventListener('resize',function(){try{map.resize();}catch(e){}});
 document.getElementById('setLabels').onclick=function(){
   labelsOn=!labelsOn;this.classList.toggle('on',labelsOn);
   var L=map.getStyle().layers||[];
