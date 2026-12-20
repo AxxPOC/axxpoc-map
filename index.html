@@ -1390,7 +1390,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
         if(lk&&u.seen&&((now-u.seen)>86400000))return;
         useen[u.id]=1;
         var icon=UTYPES2[u.type]||'🚨';
-        var cs=String(u.cs||u.name||u.id);
+        var ulabE=String(u.email||'').toLowerCase();var ulabPs=(st.personnel||[]).filter(function(p){return (u.p||[]).indexOf(p.id)>=0||(ulabE&&String(p.e||'').toLowerCase()===ulabE);});var cs=ulabPs.map(function(p){return p.cs;}).filter(Boolean).join(' + ')||String(u.name||u.id);
         var sub=u.st==='offduty'?('off duty'+(u.seen?' · last seen '+lkhhmm(u.seen):'')):(stale?(u.seen?('last seen '+lkhhmm(u.seen)):'last known'):String(u.st||'').replace('enroute','en route'));
         var um=UMKR[u.id];
         if(!um){
