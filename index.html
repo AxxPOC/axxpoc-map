@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.36.9 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.36.10 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -1397,7 +1397,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     }
     window.addEventListener('message',function(e){
       var d=e.data||{};
-      if(d&&d.axxcad==='token'){CADTOK=d.token||'';window.CADTOK=CADTOK;if(!pollT){poll();pollT=setInterval(poll,10000);}else{poll();}}
+      if(d&&d.axxcad==='token'){CADTOK=d.token||'';if(d.uname)MEUNAME=d.uname;window.CADTOK=CADTOK;if(!pollT){poll();pollT=setInterval(poll,10000);}else{poll();}}if(MEUNAME&&MELAST){try{map.getSource('me').setData({type:'Feature',geometry:{type:'Point',coordinates:[MELAST[1],MELAST[0]]},properties:{n:MEUNAME}});}catch(e){}}
       if(d&&d.axxcad==='resize'){try{map.resize();}catch(e2){}}
       if(d&&d.axxcad==='locate'){var lfn=function(p){try{map.easeTo({center:[p.coords.longitude,p.coords.latitude],zoom:Math.max(map.getZoom()||0,14),duration:900});}catch(e2){}};if(MELAST)lfn({coords:{latitude:MELAST[0],longitude:MELAST[1]}});else if(navigator.geolocation)navigator.geolocation.getCurrentPosition(lfn,function(){},{timeout:8000,enableHighAccuracy:true});}
       if(d&&d.axxmap==='refresh'){poll();}
@@ -1405,8 +1405,8 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       if(d&&d.axxmap==='respondstop'&&RESP){try{endGuidedNav();}catch(e){}}
     });
     /* responder (MDT) mode: own GPS dot, auto directions on assignment */
-    var LPOST=0,MELAST=null;
-    function ensureMe(){try{if(!map.getSource('me')){map.addSource('me',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'me-dot',type:'circle',source:'me',paint:{'circle-radius':10,'circle-color':'#4aa3ff','circle-stroke-width':3.5,'circle-stroke-color':'#0b0f14','circle-stroke-opacity':.95}});map.addLayer({id:'me-lab',type:'symbol',source:'me',minzoom:8,layout:{'text-font':['Open Sans Regular'],'text-field':'YOU','text-size':10.5,'text-offset':[0,1.7],'text-anchor':'top','text-allow-overlap':true},paint:{'text-color':'#eaf0f7','text-halo-color':'#0b0f14','text-halo-width':1.6}});}return true;}catch(e){return false;}}
+    var LPOST=0,MELAST=null,MEUNAME='';
+    function ensureMe(){try{if(!map.getSource('me')){map.addSource('me',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'me-dot',type:'circle',source:'me',paint:{'circle-radius':10,'circle-color':'#4aa3ff','circle-stroke-width':3.5,'circle-stroke-color':'#0b0f14','circle-stroke-opacity':.95}});map.addLayer({id:'me-lab',type:'symbol',source:'me',minzoom:8,layout:{'text-font':['Open Sans Regular'],'text-field':['get','n'],'text-size':10.5,'text-offset':[0,1.7],'text-anchor':'top','text-allow-overlap':true},paint:{'text-color':'#eaf0f7','text-halo-color':'#0b0f14','text-halo-width':1.6}});}return true;}catch(e){return false;}}
     function mdtRespond(d){
       var go=function(ll){try{clearDroute();}catch(e2){}try{window.parent.postMessage({axxcad:'navstart',callId:d.callId||''},'*');}catch(e2){}startGuidedNav({lat:ll[0],lon:ll[1]});};
       var ll=(isFinite(+d.lat)&&isFinite(+d.lng))?[+d.lat,+d.lng]:null;
@@ -1419,7 +1419,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
         navigator.geolocation.watchPosition(function(p){
           var la=+p.coords.latitude.toFixed(5),ln=+p.coords.longitude.toFixed(5);
           MELAST=[la,ln];
-          try{map.getSource('me').setData({type:'Feature',geometry:{type:'Point',coordinates:[ln,la]},properties:{}});}catch(e){}
+          try{map.getSource('me').setData({type:'Feature',geometry:{type:'Point',coordinates:[ln,la]},properties:{n:MEUNAME||'YOU'}});}catch(e){}
           var now=Date.now();
           if(now-LPOST>20000&&CADTOK){LPOST=now;try{dpApi('/api/cad/pos',{lat:la,lng:ln});}catch(e){}}
         },function(){},{enableHighAccuracy:true,maximumAge:2000,timeout:10000});
