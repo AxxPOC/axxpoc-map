@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.34 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.35.4 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -592,23 +592,24 @@ function navTick(lat,lng,heading,speed){
 
 /* markers */
 var mk=new maplibregl.Marker();
-function elFor(type){var d=document.createElement('div');
-  if(TYPES[type].img){d.style.cssText='width:80px;height:80px;background:url('+TYPES[type].img+') center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))';return d;}
-  d.style.cssText='width:44px;height:44px;border-radius:50%;background:'+TYPES[type].color+';border:3px solid #12161a;box-shadow:0 0 6px rgba(0,0,0,.6)';
+function elFor(type){var d=document.createElement('div');var T=TYPES[type]||TYPES.hazard;
+  if(T.img){d.style.cssText='width:80px;height:80px;background:url('+T.img+') center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))';return d;}
+  d.style.cssText='width:44px;height:44px;border-radius:50%;background:'+T.color+';border:3px solid #12161a;box-shadow:0 0 6px rgba(0,0,0,.6)';
   return d;}
 function renderBlips(){
   var seen={};
-  store.reports.forEach(function(r){if(r.status==='cleared'||store.cleared[r.id])return;if(seen[r.id])return;seen[r.id]=1;addMarker(r);});
-  comm.blips.forEach(function(b){if(store.cleared[b.id])return;if(seen[b.id])return;seen[b.id]=1;addMarker(Object.assign({local:false},b));});
+  store.reports.forEach(function(r){if(r.status==='cleared'||store.cleared[r.id])return;if(seen[r.id]||markersById[r.id])return;seen[r.id]=1;addMarker(r);});
+  comm.blips.forEach(function(b){if(store.cleared[b.id]||!TYPES[b.type])return;if(seen[b.id]||markersById[b.id])return;seen[b.id]=1;try{addMarker(Object.assign({local:false},b));}catch(e){}});
 }
 function addMarker(r){
-  var m=new maplibregl.Marker({element:elFor(r.type),anchor:TYPES[r.type].img?'bottom':'center'}).setLngLat([r.lng,r.lat]).addTo(map);
+  var T=TYPES[r.type]||TYPES.hazard;
+  var m=new maplibregl.Marker({element:elFor(r.type),anchor:T.img?'bottom':'center'}).setLngLat([r.lng,r.lat]).addTo(map);
   var who=r.by||(r._src==='comm'?'community':(auth&&(auth.un||auth.name||auth.email)?(auth.un||auth.name||auth.email.split('@')[0]):'Guest'));
   var when=ago(r.ts);
   var likes=loadLs('axpoc_map_likes',{});
   var n=(likes[r.id]||0)+(r.likes||0);
   var p=new maplibregl.Popup({offset:14,maxWidth:'260px'})
-    .setHTML('<div style="font-weight:700;color:#fff;font-size:13px">'+TYPES[r.type].label+'</div>'+
+    .setHTML('<div style="font-weight:700;color:#fff;font-size:13px">'+T.label+'</div>'+
       (r.note?'<div style="color:#c3ccbd;font-size:12px;margin-top:3px">'+r.note+'</div>':'')+
       '<div style="color:#7d8878;font-size:10.5px;margin-top:5px">by '+who+' &middot; '+when+
       ' &middot; <a href="#" id="lk'+r.id+'" style="color:#b6ff2e;text-decoration:none">&#128077; <span id="lkn'+r.id+'">'+n+'</span></a>'+
@@ -636,7 +637,7 @@ function refreshBlips(){
       if(sig===blipSig)return;blipSig=sig;
       comm.blips=j.blips;
       var live={};
-      comm.blips.forEach(function(b){if(store.cleared[b.id])return;live[b.id]=1;if(!markersById[b.id])addMarker(Object.assign({local:false},b));});
+      comm.blips.forEach(function(b){if(store.cleared[b.id]||!TYPES[b.type])return;live[b.id]=1;if(!markersById[b.id]){try{addMarker(Object.assign({local:false},b));}catch(e){}}});
       Object.keys(markersById).forEach(function(id){if(!live[id]&&store.reports.every(function(r){return String(r.id)!==String(id);})){try{markersById[id].remove();}catch(e){}delete markersById[id];}});
     }
   }).catch(function(){});
