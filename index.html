@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.36.11 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.36.12 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -1311,8 +1311,26 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
   try{
     var q=new URLSearchParams(location.search);
     var EMB=q.get('embed')||'';
-    if(EMB!=='dispatcher'&&EMB!=='responder')return;
+    if(EMB!=='dispatcher'&&EMB!=='responder'&&EMB!=='pick')return;
     var RESP=EMB==='responder';
+    var PICK=EMB==='pick';
+    if(PICK){
+      window.dispMenu=function(lat,lng){
+        var now=Date.now();if(now-(window._lastPick||0)<700)return;window._lastPick=now;
+        lat=Math.round(lat*1e6)/1e6;lng=Math.round(lng*1e6)/1e6;
+        var send=function(lb){try{window.parent.postMessage({axxcad:'picked',lat:lat,lng:lng,label:lb||''},'*');}catch(e){}try{toast(lb?('Picked: '+lb):'Location pinned');}catch(e){}};
+        try{
+          fetch('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&langCode=en&location='+lng+'%2C'+lat).then(function(r){return r.json();}).then(function(j){var lb=(j&&j.address&&j.address.Match_addr)||'';send(lb);}).catch(function(){send('');});
+        }catch(e){send('');}
+        try{
+          var src=map.getSource('pickpt');
+          if(!src){map.addSource('pickpt',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'pickpt-dot',type:'circle',source:'pickpt',paint:{'circle-radius':10,'circle-color':'#ff5a5a','circle-stroke-width':3.5,'circle-stroke-color':'#0b0f14'}});}
+          map.getSource('pickpt').setData({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[lng,lat]},properties:{}}]});
+        }catch(e){}
+      };
+      try{map.on('click',function(e){window.dispMenu(e.lngLat.lat,e.lngLat.lng);});}catch(e){}
+      return;
+    }
     document.documentElement.className+=' embcad';
     var API='https://axx-express-pay.jacobuslucasbrandt.workers.dev';
     var CADTOK='',pollT=null,CST=null,UCOL={available:'#b6ff2e',enroute:'#4aa3ff',onscene:'#ffb020',unavailable:'#8a93a6'};
@@ -1344,10 +1362,12 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     function geoAddr(c,cb){
       var key=c.id+'|'+(c.addr||'');
       if(CSITES[key]!==undefined)return cb(CSITES[key]);
+      var q=c.addr||'';
+      if(!/colorado|,\s*co\b/i.test(q))q+=', Colorado Springs, CO';
       try{
-        fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(c.addr)+'&limit=1').then(function(r){return r.json();}).then(function(j){
-          var f=j&&j.features&&j.features[0];
-          var ll=f&&f.geometry&&f.geometry.coordinates?[f.geometry.coordinates[1],f.geometry.coordinates[0]]:null;
+        fetch('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&outFields=*&singleLine='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(j){
+          var cd=j&&j.candidates&&j.candidates[0];
+          var ll=cd&&cd.location&&isFinite(cd.location.y)?[cd.location.y,cd.location.x]:null;
           CSITES[key]=ll;cb(ll);
         }).catch(function(){CSITES[key]=null;cb(null);});
       }catch(e){CSITES[key]=null;cb(null);}
@@ -1397,10 +1417,11 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     }
     window.addEventListener('message',function(e){
       var d=e.data||{};
-      if(d&&d.axxcad==='token'){CADTOK=d.token||'';if(d.uname)MEUNAME=d.uname;window.CADTOK=CADTOK;if(!pollT){poll();pollT=setInterval(poll,10000);}else{poll();}}if(MEUNAME&&MELAST){try{map.getSource('me').setData({type:'Feature',geometry:{type:'Point',coordinates:[MELAST[1],MELAST[0]]},properties:{n:MEUNAME}});}catch(e){}}
+      if(d&&d.axxcad==='token'){CADTOK=d.token||'';if(d.uname)MEUNAME=d.uname;window.CADTOK=CADTOK;if(!pollT){poll();pollT=setInterval(poll,4000);}else{poll();}}if(MEUNAME&&MELAST){try{map.getSource('me').setData({type:'Feature',geometry:{type:'Point',coordinates:[MELAST[1],MELAST[0]]},properties:{n:MEUNAME}});}catch(e){}}
       if(d&&d.axxcad==='resize'){try{map.resize();}catch(e2){}}
       if(d&&d.axxcad==='locate'){var lfn=function(p){try{map.easeTo({center:[p.coords.longitude,p.coords.latitude],zoom:Math.max(map.getZoom()||0,14),duration:900});}catch(e2){}};if(MELAST)lfn({coords:{latitude:MELAST[0],longitude:MELAST[1]}});else if(navigator.geolocation)navigator.geolocation.getCurrentPosition(lfn,function(){},{timeout:8000,enableHighAccuracy:true});}
       if(d&&d.axxmap==='refresh'){poll();}
+      if(d&&d.axxcad==='kick'){poll();}
       if(d&&d.axxmap==='respond'&&RESP)mdtRespond(d);
       if(d&&d.axxmap==='respondstop'&&RESP){try{endGuidedNav();}catch(e){}}
     });
@@ -1412,7 +1433,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       var ll=(isFinite(+d.lat)&&isFinite(+d.lng))?[+d.lat,+d.lng]:null;
       if(ll){go(ll);return;}
       var addr=String(d.addr||'');if(!addr)return;
-      try{fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(addr)+'&limit=1').then(function(r){return r.json();}).then(function(j){var f=j&&j.features&&j.features[0];if(f&&f.geometry&&f.geometry.coordinates)go([f.geometry.coordinates[1],f.geometry.coordinates[0]]);else{try{toast('Could not find that address on the map');}catch(e2){}}}).catch(function(){try{toast('Could not find that address on the map');}catch(e2){}});}catch(e){}
+      try{var gq=addr;if(!/colorado|,\s*co\b/i.test(gq))gq+=', Colorado Springs, CO';fetch('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&outFields=*&singleLine='+encodeURIComponent(gq)).then(function(r){return r.json();}).then(function(j){var cd=j&&j.candidates&&j.candidates[0];if(cd&&cd.location&&isFinite(cd.location.y))go([cd.location.y,cd.location.x]);else{try{toast('Could not find that address on the map');}catch(e2){}}}).catch(function(){try{toast('Could not find that address on the map');}catch(e2){}});}catch(e){}
     }
     if(RESP){
       if(ensureMe()&&navigator.geolocation){
