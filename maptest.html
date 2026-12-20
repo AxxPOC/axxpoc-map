@@ -2,7 +2,7 @@
 <div id="bar">maptest · tok=... · <span id="st0"></span><div id="st1"></div><div id="st2"></div></div>
 <div id="wrap"><iframe id="m" src="/?embed=responder&v=46"></iframe></div>
 <script>
-var TOK=location.hash.split('|')[0]||'';var UN=location.hash.split('|')[1]||'';
+var TOK=location.hash.slice(1).split('|')[0]||'';var UN=location.hash.split('|')[1]||'';
 var F=document.getElementById('m');var NAVOK=0;
 function post(){try{F.contentWindow.postMessage({axxcad:'token',token:TOK,uname:UN},'*');}catch(e){}}
 F.addEventListener('load',function(){post();setTimeout(post,1500);setTimeout(post,4000);});
