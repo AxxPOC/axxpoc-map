@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.36.0 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.36.5 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -295,7 +295,8 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
 var API='https://axx-express-pay.jacobuslucasbrandt.workers.dev';
 var TYPES={
   accident:{label:'Crash',color:'#ff5252',img:'pxth-crash-96.png'},
-  road_object:{label:'Object in road',color:'#ffa64d',img:'pxth-obj-96.png'},
+  road_object:{label:'Object in the road',color:'#ffa64d',img:'pxth-obj-96.png'},
+  road_closed:{label:'Road closed',color:'#ff3b30',img:'pxth-rc-96.png'},
   lane_closure:{label:'Lane closure',color:'#ffd24d',img:'pxth-lane-96.png'},
   police:{label:'Police activity',color:'#4da6ff',img:'pxth-cop-96.png'},
   disabled_vehicle:{label:'Stranded vehicle',color:'#ffe066',img:'pxth-strand-96.png'},
@@ -420,7 +421,7 @@ function censusGeo(q,cb){
   document.head.appendChild(sc);}
 function tcA(a){return a.toLowerCase().replace(/(^|[\s,])([a-z])/g,function(m,p,c){return p+c.toUpperCase();});}
 function resolvePlace(q,cb){
-  fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&bbox=-105.4%2C38.3%2C-104.1%2C39.5')
+  fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&lat='+map.getCenter().lat.toFixed(4)+'&lon='+map.getCenter().lng.toFixed(4))
   .then(function(r){return r.json();}).then(function(j){
     if(j&&j.features&&j.features.length){var c=j.features[0].geometry.coordinates,p=j.features[0].properties;cb({lat:c[1],lon:c[0],name:p.name||p.street||q,sub:[p.city||p.county,p.state].filter(Boolean).join(', ')});return;}
     if(/\d/.test(q)){censusGeo(q,function(d){var ms=(d&&d.result&&d.result.addressMatches)||[];
@@ -449,7 +450,7 @@ function doSuggest(q){
     kids.forEach(function(it,i){sRes.appendChild(resRow(it,i===0));});
     sRes.style.display='block';
   }
-  fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&bbox=-105.4%2C38.3%2C-104.1%2C39.5')
+  fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&lat='+map.getCenter().lat.toFixed(4)+'&lon='+map.getCenter().lng.toFixed(4))
   .then(function(r){return r.json();}).then(function(j){
     if(my!==sSeq)return;
     var list=(j&&j.features)||[];
@@ -613,7 +614,7 @@ function addMarker(r){
       (r.note?'<div style="color:#c3ccbd;font-size:12px;margin-top:3px">'+r.note+'</div>':'')+
       '<div style="color:#7d8878;font-size:10.5px;margin-top:5px">by '+who+' &middot; '+when+
       ' &middot; <a href="#" id="lk'+r.id+'" style="color:#b6ff2e;text-decoration:none">&#128077; <span id="lkn'+r.id+'">'+n+'</span></a>'+
-      ' &middot; <a href="#" id="clr'+r.id+'" style="color:#ff8a8a;text-decoration:none">clear</a></div>');
+      ((String(r.id||'').indexOf('cdot:')===0||/dot|511/i.test(String(r.by||'')))?'':' &middot; <a href="#" id="clr'+r.id+'" style="color:#ff8a8a;text-decoration:none">clear</a>')+'</div>');
   var emb=(document.documentElement.className||'').indexOf('embcad')>=0;
   if(!emb)m.setPopup(p);
   m.getElement().addEventListener('click',function(){
@@ -787,8 +788,9 @@ miDl.onclick=function(){dlm.style.display='flex';};
 dlx.onclick=function(){dlm.style.display='none';};
 dlm.addEventListener('click',function(e){if(e.target===dlm)dlm.style.display='none';});
 var fab=document.getElementById('fab'),sheet=document.getElementById('sheet'),picked=null;
-var tg=document.getElementById('tgrid');
+var tg=document.getElementById('tgrid');var EMBCAD=(document.documentElement.className||'').indexOf('embcad')>=0;
 Object.keys(TYPES).forEach(function(t){
+  if(t==='road_closed'&&!EMBCAD)return;
   var b=document.createElement('button');b.className='tb';b.dataset.t=t;
   b.innerHTML=TYPES[t].img?'<span class="sw" style="background:url('+TYPES[t].img+') center/contain no-repeat;width:88px;height:105px"></span>'+TYPES[t].label:'<span class="sw" style="background:'+TYPES[t].color+'"></span>'+TYPES[t].label;
   b.onclick=function(){picked=t;Array.prototype.forEach.call(tg.children,function(c){c.classList.toggle('on',c.dataset.t===t);});};
@@ -803,7 +805,7 @@ document.getElementById('place').onclick=function(){
     note:document.getElementById('note').value.trim().slice(0,140),ts:Date.now(),status:'active',by:window.reportPin?'Axx Dispatch':displayName()};
   store.reports.push(r);if(store.reports.length>120)store.reports=store.reports.slice(-120);
   saveLs('axpoc_map_v1',store);
-  try{fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:r.by})}).then(function(j){return j.json();}).then(function(j){if(j&&j.ok){store.reports=store.reports.map(function(x){if(x.id===r.id)x.feed=true;return x;});saveLs('axpoc_map_v1',store);}}).catch(function(){});}catch(e){}
+  try{fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:r.by,token:window.CADTOK})}).then(function(j){return j.json();}).then(function(j){if(j&&j.ok){store.reports=store.reports.map(function(x){if(x.id===r.id)x.feed=true;return x;});saveLs('axpoc_map_v1',store);}}).catch(function(){});}catch(e){}
   sheet.style.display='none';document.getElementById('note').value='';picked=null;
   Array.prototype.forEach.call(tg.children,function(c){c.classList.remove('on');});
   if(window.reportPin){window.reportPin=null;try{if(window.reportPinMk){window.reportPinMk.remove();window.reportPinMk=null;}}catch(e){}}
@@ -1149,10 +1151,10 @@ function showRecents(){
   sRes.style.display='block';}
 /* CDOT road conditions: red = closed, orange = impacted/traffic */
 var cdotFeeds=[API+'/api/roadconditions'];
-function cdotKind(p){var s='';try{['status','roadConditionStatus','roadStatus','eventStatus','condition','classification','eventClassification','alertLevel','severity'].forEach(function(k){if(p&&p[k])s=String(p[k]);});}catch(e){}s=(s||JSON.stringify(p||{})).toLowerCase();return (s.indexOf('clos')>-1||s.indexOf('block')>-1||s.indexOf('shut')>-1)?'closed':'impacted';}
-function cdotInBox(g){var c=g&&g.coordinates;if(!c||!c.length)return false;var a=c[0];var lon,lat;if(Array.isArray(a)&&typeof a[0]==='number'){lon=a[0];lat=a[1];}else if(Array.isArray(a)&&Array.isArray(a[0])){lon=a[0][0];lat=a[0][1];}else{return false;}return lat>=38.4&&lat<=39.3&&lon>=-105.25&&lon<=-104.3;}
-function cdotDraw(j){cdotLast=j;var cl=[],im=[];(j.features||[]).forEach(function(f){if(!f.geometry)return;if(!cdotInBox(f.geometry))return;(cdotKind(f.properties)==='closed'?cl:im).push(f);});
- [['cdot-cl',cl,'#ff3b30',5],['cdot-im',im,'#ffa64d',4]].forEach(function(a){var id=a[0],d={type:'FeatureCollection',features:a[1]};if(map.getSource(id)){map.getSource(id).setData(d);}else{map.addSource(id,{type:'geojson',data:d});map.addLayer({id:id,type:'line',source:id,paint:{'line-color':a[2],'line-width':a[3],'line-opacity':.85}});}});}
+function cdotKind(p){var s='';try{['status','roadConditionStatus','roadStatus','eventStatus','condition','classification','eventClassification','alertLevel','severity','priority'].forEach(function(k){if(p&&p[k]!=null)s=String(p[k])+' '+s;});}catch(e){}s=(s||JSON.stringify(p||{})).toLowerCase();if(s.indexOf('clos')>-1||s.indexOf('block')>-1||s.indexOf('shut')>-1)return 'closed';var pr=String(p&&p.priority==null?'':p.priority).replace(/[^0-9]/g,'');if(s.indexOf('critical')>-1||s.indexOf('major')>-1||s.indexOf('urgent')>-1||pr==='1'||pr==='2')return 'heavy';return 'light';}
+function cdotInBox(g){var c=g&&g.coordinates;return !!(c&&c.length);}
+function cdotDraw(j){cdotLast=j;var cl=[],hv=[],lt=[];(j.features||[]).forEach(function(f){if(!f.geometry)return;if(!cdotInBox(f.geometry))return;var k=cdotKind(f.properties);(k==='closed'?cl:k==='heavy'?hv:lt).push(f);});
+ [['cdot-cl',cl,'#ff3b30',5],['cdot-hv',hv,'#ffa64d',4.5],['cdot-lt',lt,'#ffd60a',4]].forEach(function(a){var id=a[0],d={type:'FeatureCollection',features:a[1]};if(map.getSource(id)){map.getSource(id).setData(d);}else{map.addSource(id,{type:'geojson',data:d});map.addLayer({id:id,type:'line',source:id,paint:{'line-color':a[2],'line-width':a[3],'line-opacity':.85}});}});}
 function cdotPull(i){if(i>=cdotFeeds.length)return;fetch(cdotFeeds[i]).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){if(j&&j.features&&j.features.length){cdotDraw(j);}}).catch(function(){cdotPull(i+1);});}
 (function(){function st(){try{if(map.isStyleLoaded()){cdotPull(0);}else{map.once('load',function(){cdotPull(0);});}}catch(e){}}st();setInterval(function(){cdotPull(0);},300000);})();
 /* map designs */
@@ -1393,7 +1395,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     }
     window.addEventListener('message',function(e){
       var d=e.data||{};
-      if(d&&d.axxcad==='token'){CADTOK=d.token||'';if(!pollT){poll();pollT=setInterval(poll,10000);}else{poll();}}
+      if(d&&d.axxcad==='token'){CADTOK=d.token||'';window.CADTOK=CADTOK;if(!pollT){poll();pollT=setInterval(poll,10000);}else{poll();}}
       if(d&&d.axxcad==='resize'){try{map.resize();}catch(e2){}}
       if(d&&d.axxmap==='refresh'){poll();}
     });
@@ -1529,7 +1531,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
         else if(a==='rm'){
           try{store.cleared=store.cleared||{};store.cleared[r.id]=Date.now();(store.reports||[]).forEach(function(x){if(String(x.id)===String(r.id))x.status='cleared';});if(typeof saveLs==='function')saveLs('axpoc_map_v1',store);}catch(e2){}
           try{if(mk&&mk.remove)mk.remove();}catch(e3){}try{if(typeof markersById!=='undefined'&&markersById[r.id]){markersById[r.id].remove();delete markersById[r.id];}}catch(e2){}
-          fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:r.by||'dispatcher',clr:1})}).then(function(){try{poll();}catch(e2){}toast('Blip removed');}).catch(function(){toast('Could not remove blip');});
+          fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:r.by||'dispatcher',clr:1,token:CADTOK})}).then(function(){try{poll();}catch(e2){}toast('Blip removed');}).catch(function(){toast('Could not remove blip');});
         }
       });
       dpOutside(dpm);
