@@ -617,7 +617,7 @@ function addMarker(r){
   m.getElement().addEventListener('click',function(){
     setTimeout(function(){
       var a=document.getElementById('clr'+r.id);
-      if(a)a.onclick=function(ev){ev.preventDefault();store.cleared[r.id]=Date.now();saveLs('axpoc_map_v1',store);m.remove();};
+      if(a)a.onclick=function(ev){ev.preventDefault();store.cleared[r.id]=Date.now();saveLs('axpoc_map_v1',store);m.remove();try{fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:(auth&&(auth.un||auth.name||auth.email))||'public',clr:1})}).catch(function(){});}catch(e2){}};
       var l=document.getElementById('lk'+r.id);
       if(l)l.onclick=function(ev){ev.preventDefault();
         if(store.liked&&store.liked[r.id]){toast('You already liked this one');return;}
@@ -643,7 +643,7 @@ function refreshBlips(){
 }
 refreshBlips();
 map.on('load',renderBlips);
-setInterval(refreshBlips,10000);
+setInterval(refreshBlips,5000);
 
 /* driver approach: ask if a nearby report is still there */
 var markersById={};
@@ -676,7 +676,7 @@ document.getElementById('asky').onclick=function(){
 };
 document.getElementById('askn').onclick=function(){
   document.getElementById('askm').style.display='none';
-  if(!askTarget)return;store.cleared[askTarget.id]=Date.now();saveLs('axpoc_map_v1',store);
+  if(!askTarget)return;store.cleared[askTarget.id]=Date.now();saveLs('axpoc_map_v1',store);try{fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:askTarget.id,type:askTarget.type,lat:askTarget.lat,lng:askTarget.lng,note:askTarget.note,ts:askTarget.ts,by:(auth&&(auth.un||auth.name||auth.email))||'public',clr:1})}).catch(function(){});}catch(e2){}
   if(markersById[askTarget.id]){markersById[askTarget.id].remove();delete markersById[askTarget.id];}
   askTarget=null;toast('Removed from the map');
 };
