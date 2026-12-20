@@ -799,6 +799,7 @@ document.getElementById('place').onclick=function(){
     note:document.getElementById('note').value.trim().slice(0,140),ts:Date.now(),status:'active',by:displayName()};
   store.reports.push(r);if(store.reports.length>120)store.reports=store.reports.slice(-120);
   saveLs('axpoc_map_v1',store);
+  try{fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:r.by})}).then(function(j){return j.json();}).then(function(j){if(j&&j.ok){store.reports=store.reports.map(function(x){if(x.id===r.id)x.feed=true;return x;});saveLs('axpoc_map_v1',store);}}).catch(function(){});}catch(e){}
   sheet.style.display='none';document.getElementById('note').value='';picked=null;
   Array.prototype.forEach.call(tg.children,function(c){c.classList.remove('on');});
   renderBlips();toast('Report placed — thanks for keeping the map honest');
