@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.35.4 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.35.5 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -632,6 +632,7 @@ function addMarker(r){
 var blipSig='';
 function refreshBlips(){
   fetch(API+'/api/map/blips').then(function(r){return r.json();}).then(function(j){
+    try{
     if(j&&Array.isArray(j.blips)){
       var sig=JSON.stringify(j.blips);
       if(sig===blipSig)return;blipSig=sig;
@@ -639,8 +640,10 @@ function refreshBlips(){
       var live={};
       comm.blips.forEach(function(b){if(store.cleared[b.id]||!TYPES[b.type])return;live[b.id]=1;if(!markersById[b.id]){try{addMarker(Object.assign({local:false},b));}catch(e){}}});
       Object.keys(markersById).forEach(function(id){if(!live[id]&&store.reports.every(function(r){return String(r.id)!==String(id);})){try{markersById[id].remove();}catch(e){}delete markersById[id];}});
+      try{console.log('[blips]',Date.now()%100000,'resp:',j.blips.map(function(b){return b.id+(b.clr?'*CLR':'')}).join(','),'| tracked:',Object.keys(markersById).join(','));}catch(e){}
     }
-  }).catch(function(){});
+    }catch(e){try{console.log('[blips] ERR',e&&e.message);}catch(e2){}}
+  }).catch(function(e){try{console.log('[blips] fetch err',e&&e.message);}catch(e2){}});
 }
 refreshBlips();
 map.on('load',renderBlips);
