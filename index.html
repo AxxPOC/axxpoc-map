@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.36.5 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.36.6 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -614,7 +614,7 @@ function addMarker(r){
       (r.note?'<div style="color:#c3ccbd;font-size:12px;margin-top:3px">'+r.note+'</div>':'')+
       '<div style="color:#7d8878;font-size:10.5px;margin-top:5px">by '+who+' &middot; '+when+
       ' &middot; <a href="#" id="lk'+r.id+'" style="color:#b6ff2e;text-decoration:none">&#128077; <span id="lkn'+r.id+'">'+n+'</span></a>'+
-      ((String(r.id||'').indexOf('cdot:')===0||/dot|511/i.test(String(r.by||'')))?'':' &middot; <a href="#" id="clr'+r.id+'" style="color:#ff8a8a;text-decoration:none">clear</a>')+'</div>');
+      ((function(){var imp=(String(r.id||'').indexOf('cdot:')===0||/dot|511/i.test(String(r.by||'')));var em=(document.documentElement.className||'').indexOf('embcad')>=0;return imp&&!(em||Date.now()-(r.ts||0)>=86400000);})()?'':' &middot; <a href="#" id="clr'+r.id+'" style="color:#ff8a8a;text-decoration:none">clear</a>')+'</div>');
   var emb=(document.documentElement.className||'').indexOf('embcad')>=0;
   if(!emb)m.setPopup(p);
   m.getElement().addEventListener('click',function(){
