@@ -177,7 +177,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.35.7 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.35.8 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -614,8 +614,10 @@ function addMarker(r){
       '<div style="color:#7d8878;font-size:10.5px;margin-top:5px">by '+who+' &middot; '+when+
       ' &middot; <a href="#" id="lk'+r.id+'" style="color:#b6ff2e;text-decoration:none">&#128077; <span id="lkn'+r.id+'">'+n+'</span></a>'+
       ' &middot; <a href="#" id="clr'+r.id+'" style="color:#ff8a8a;text-decoration:none">clear</a></div>');
-  m.setPopup(p);
+  var emb=(document.documentElement.className||'').indexOf('embcad')>=0;
+  if(!emb)m.setPopup(p);
   m.getElement().addEventListener('click',function(){
+    if(emb&&window.dpBlipMenu){try{window.dpBlipMenu(r.id);}catch(e){}return;}
     setTimeout(function(){
       var a=document.getElementById('clr'+r.id);
       if(a)a.onclick=function(ev){ev.preventDefault();store.cleared[r.id]=Date.now();saveLs('axpoc_map_v1',store);m.remove();try{fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:(auth&&(auth.un||auth.name||auth.email))||'public',clr:1})}).catch(function(){});}catch(e2){}};
@@ -1309,7 +1311,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     if(q.get('embed')!=='dispatcher')return;
     document.documentElement.className+=' embcad';
     var API='https://axx-express-pay.jacobuslucasbrandt.workers.dev';
-    var CADTOK='',pollT=null,UCOL={available:'#b6ff2e',enroute:'#4aa3ff',onscene:'#ffb020',unavailable:'#8a93a6'};
+    var CADTOK='',pollT=null,CST=null,UCOL={available:'#b6ff2e',enroute:'#4aa3ff',onscene:'#ffb020',unavailable:'#8a93a6'};
     var CSITES={};
     function ensureSrc(){
       try{
@@ -1385,7 +1387,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       if(!CADTOK)return;
       try{
         fetch(API+'/api/cad/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:CADTOK})}).then(function(r){return r.json();}).then(function(j){
-          if(j&&j.ok&&j.state)draw(j.state);
+          if(j&&j.ok&&j.state){CST=j.state;draw(j.state);}
         }).catch(function(){});
       }catch(e){}
     }
@@ -1476,6 +1478,71 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       map.on('mouseenter',l,function(){map.getCanvas().style.cursor='pointer';});
       map.on('mouseleave',l,function(){map.getCanvas().style.cursor='';});
     });
+    /* blip tap menu (dispatcher embed): create call / assign call / assign unit */
+    function dpe(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function dpApi(path,body){return fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({token:CADTOK},body||{}))}).then(function(x){return x.json();}).catch(function(){return {};});}
+    function dpLink(r,callId){
+      fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note||'',ts:r.ts||Date.now(),by:r.by||'dispatcher',call:callId||''})}).then(function(){try{poll();}catch(e){}toast(callId?('Linked '+callId+' to blip'):'Call unlinked');}).catch(function(){toast('Could not save link');});
+    }
+    function dpAddr(j,r){
+      try{var f=j&&j.features&&j.features[0];if(f){var p=f.properties||{};var s=[(p.housenumber&&p.street)?(p.housenumber+' '+p.street):(p.name||p.street||''),p.city].filter(Boolean).join(', ');if(s)return s;}}catch(e){}
+      return (+r.lat).toFixed(5)+', '+(+r.lng).toFixed(5);
+    }
+    function dpNewCall(r){
+      var ct=r.type==='accident'?'crash':(r.type==='police'?'police':'roadside');
+      toast('Creating call\u2026');
+      fetch('https://photon.komoot.io/reverse?lat='+r.lat+'&lon='+r.lng+'&limit=1').then(function(x){return x.json();}).then(function(j){dpNewCallGo(r,ct,dpAddr(j,r));}).catch(function(){dpNewCallGo(r,ct,null);});
+    }
+    function dpNewCallGo(r,ct,addr){
+      dpApi('/api/cad/action',{kind:'newcall',type:ct,addr:addr||'',notes:(TYPES[r.type]||TYPES.hazard).label+(r.note?' | '+r.note:'')+' | from map blip '+r.id,lat:r.lat,lng:r.lng,prio:'3'}).then(function(j){
+        if(j.ok&&j.call){dpLink(r,j.call.id);toast('Call '+j.call.id+' created');}else{toast(j.error||'Could not create call');}
+      });
+    }
+    function dpOutside(el){setTimeout(function(){var h=function(ev){if(el&&!el.contains(ev.target)){el.remove();document.removeEventListener('mousedown',h,true);document.removeEventListener('touchstart',h,true);}};document.addEventListener('mousedown',h,true);document.addEventListener('touchstart',h,true);},0);}
+    function dpCenter(){var L=Math.max(8,Math.min(window.innerWidth/2-110,window.innerWidth-236));var T=Math.max(8,Math.min(window.innerHeight/2-130,window.innerHeight-270));return [L,T];}
+    function dpPlace(){var c=dpCenter();dpm.style.left=c[0]+'px';dpm.style.top=c[1]+'px';}
+    window.dpBlipMenu=function(bid){
+      closeDp();
+      var r=null;(comm.blips||[]).forEach(function(b){if(String(b.id)===String(bid))r=b;});
+      if(!r)return;
+      var T2=TYPES[r.type]||TYPES.hazard;
+      dpm=document.createElement('div');dpm.className='dpmenu';
+      var h='<div class="dh">'+dpe(T2.label)+'</div>'
+        +'<div class="dh" style="opacity:.8">'+(+r.lat).toFixed(4)+', '+(+r.lng).toFixed(4)+(r.note?' \u00b7 '+dpe(String(r.note).slice(0,44)):'')+'</div>'
+        +(r.call?'<div class="dh" style="color:#b6ff2e">Linked: '+dpe(String(r.call))+'</div>':'');
+      if(!CADTOK){h+='<div class="dh" style="opacity:.75;font-size:12px">Sign in through the CAD to use call actions</div>';}
+      else{
+        h+='<button class="di" data-a="newcall">Create call</button>'
+          +'<button class="di" data-a="call">Assign call</button>'
+          +'<button class="di" data-a="unit">Assign unit</button>'
+          +(r.call?'<button class="di" data-a="unlink" style="color:#ffb020">Unlink call</button>':'');
+      }
+      h+='<button class="di" data-a="x" style="color:#8a93a6">Cancel</button>';
+      dpm.innerHTML=h;document.body.appendChild(dpm);dpPlace();
+      dpm.addEventListener('click',function(e){
+        var t=e.target.closest('.di');if(!t)return;
+        var a=t.getAttribute('data-a');closeDp();
+        if(a==='newcall')dpNewCall(r);
+        else if(a==='call')dpPick(r,'ASSIGN A CALL',((CST&&CST.calls)||[]).filter(function(x){return x.status==='open';}),function(x){return dpe(x.id)+' \u00b7 '+dpe(x.type||'')+' \u00b7 '+dpe(String(x.addr||'').slice(0,34));},function(x){dpLink(r,x.id);},'No open calls');
+        else if(a==='unit')dpPick(r,'ASSIGN A UNIT',((CST&&CST.units)||[]).filter(function(x){return x.st!=='offduty';}),function(x){return dpe(x.name||x.id)+' \u00b7 '+dpe(x.st||'');},function(x){dpApi('/api/cad/action',{kind:'dispatch',unitId:x.id,lat:r.lat,lng:r.lng}).then(function(j){if(j.ok){try{poll();}catch(e2){}toast((x.name||'Unit')+' dispatched to blip');}else{toast(j.error||'Could not dispatch');}});},'No units on duty');
+      });
+      dpOutside(dpm);
+    };
+    function dpPick(r,title,items,fmt,cb,emptyMsg){
+      closeDp();
+      dpm=document.createElement('div');dpm.className='dpmenu';
+      var h='<div class="dh">'+title+'</div>';
+      if(!items.length)h+='<div class="dh" style="font-size:12.5px">'+emptyMsg+'</div>';
+      items.forEach(function(it,i){h+='<button class="di" data-i="'+i+'">'+fmt(it)+'</button>';});
+      h+='<button class="di" data-i="-1" style="color:#8a93a6">Cancel</button>';
+      dpm.innerHTML=h;document.body.appendChild(dpm);dpPlace();
+      dpm.addEventListener('click',function(e){
+        var t=e.target.closest('.di');if(!t)return;
+        var i=+t.getAttribute('data-i');closeDp();
+        if(i>=0&&items[i])cb(items[i]);
+      });
+      dpOutside(dpm);
+    }
   }catch(e){}
 })();
 </script>
