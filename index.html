@@ -630,7 +630,8 @@ function blipNext(){
   var box=nvcBox();var it=navQ.shift();
   if(!it){box.style.display='none';return;}
   var T=TYPES[it.r.type]||TYPES.hazard;
-  box.innerHTML='<div class="nvcq">'+(T.img?'<img src="'+T.img+'" alt="">':'')+'<span><b>'+T.label+'</b><span class="nvcsub">still there?</span></span></div><div class="nvcbtns"><button class="nvcy">Yes</button><button class="nvcn">No</button></div>';
+  var nt=it.r.note?String(it.r.note).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}).slice(0,90):'';
+  box.innerHTML='<div class="nvcq">'+(T.img?'<img src="'+T.img+'" alt="">':'')+'<span><b>'+T.label+'</b><span class="nvcsub">still there?</span>'+(nt?'<span class="nvcsub" style="opacity:.75;font-size:11px;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+nt+'</span>':'')+'</span></div><div class="nvcbtns"><button class="nvcy">Yes</button><button class="nvcn">No</button></div>';
   box.style.display='flex';
   var done=false;
   function close(keep){if(done)return;done=true;if(nvcT){clearTimeout(nvcT);nvcT=null;}box.style.display='none';if(!keep)blipRemove(it.r);setTimeout(blipNext,400);}
@@ -646,14 +647,23 @@ function blipRemove(r){
     toast('Hazard removed');
   }catch(e){}
 }
-function announceBlips(lat,lng,heading){
+function announceBlips(lat,lng,heading,rcs,rbi){
   if(!nav.on)return;
+  nav.antn=(nav.antn||0)+1;
+  if(nav.antn<=2)return;
   nav.blipsaid=nav.blipsaid||{};
-  var hd=(heading!=null&&!isNaN(heading))?heading:null,list=[];
+  var list=[];var nowT=Date.now();
+  function nearRoute(r){
+    if(!rcs||!rcs.length)return false;
+    var best=1e18;var j0=Math.max(0,rbi|0),j1=Math.min(rcs.length-1,j0+240);
+    for(var j=j0;j<=j1;j+=2){var d=distM(r.lat,r.lng,rcs[j][1],rcs[j][0]);if(d<best)best=d;if(best<=260)break;}
+    return best<=260;
+  }
   function scan(src){(src||[]).forEach(function(r){
     if(!r||store.cleared[r.id]||r.status==='cleared'||nav.blipsaid[r.id])return;
-    var d=distM(lat,lng,r.lat,r.lng);if(d>1609)return;
-    if(hd!=null){var b=brg(lat,lng,r.lat,r.lng);var rel=Math.abs(((b-hd+540)%360)-180);if(rel>100)return;}
+    if(r.ts&&nowT-r.ts>43200000)return;
+    var d=distM(lat,lng,r.lat,r.lng);if(d>2400)return;
+    if(!nearRoute(r))return;
     list.push(r);
   });}
   scan(store.reports);scan(comm.blips);
@@ -672,7 +682,7 @@ function navTick(lat,lng,heading,speed){
   var nk=Math.min(bi+8,cs.length-1),nb=brg(lat,lng,cs[nk][1],cs[nk][0]);
   try{if(heading!=null&&!isNaN(heading))map.easeTo({center:[lng,lat],zoom:17,pitch:55,bearing:heading,padding:{top:60,bottom:300},duration:700,easing:function(t){return t;}});
     else map.easeTo({center:[lng,lat],zoom:17,pitch:55,bearing:nb,padding:{top:60,bottom:300},duration:700,easing:function(t){return t;}});}catch(e){}
-  announceBlips(lat,lng,heading);
+  announceBlips(lat,lng,heading,cs,bi);
   if(off>60){nav.offN++;if(nav.offN>=3&&!nav.rerouting){nav.rerouting=true;speak('Rerouting');reroute(lat,lng);}}
   else if(off<25)nav.offN=0;
   var dEnd=distM(lat,lng,nav.dest.lat,nav.dest.lon);
