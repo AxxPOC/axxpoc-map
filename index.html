@@ -1442,7 +1442,8 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     }
     document.documentElement.className+=' embcad';
     var API='https://axx-express-pay.jacobuslucasbrandt.workers.dev';
-    var CADTOK='',pollT=null,CST=null,UCOL={available:'#b6ff2e',enroute:'#4aa3ff',onscene:'#ffb020',unavailable:'#8a93a6'};
+    var SSET=null,SSETV=0;
+        var CADTOK='',pollT=null,CST=null,UCOL={available:'#b6ff2e',enroute:'#4aa3ff',onscene:'#ffb020',unavailable:'#8a93a6'};
     var CSITES={};
     var UMKR={},UTYPES2={responder:'🚨',patrol:'🚓',medic:'🚑',engine:'🚒',delivery:'📦',supervisor:'⭐','tow truck':'🛻',ambulance:'🚑',police:'🚔',sheriff:'🛡️','fire truck':'🚒','community response unit':'🤝','community service unit':'🛠️',swat:'🪖','roadside service vehicle':'🧰'};
     function lkhhmm(ts){try{return new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
@@ -1543,7 +1544,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     }
     window.addEventListener('message',function(e){
       var d=e.data||{};
-      if(d&&d.axxcad==='token'){CADTOK=d.token||'';if(d.uname)MEUNAME=d.uname;window.CADTOK=CADTOK;if(!pollT){poll();pollT=setInterval(poll,4000);}else{poll();}}if(MEUNAME&&MELAST){try{map.getSource('me').setData({type:'Feature',geometry:{type:'Point',coordinates:[MELAST[1],MELAST[0]]},properties:{n:MEUNAME}});}catch(e){}}
+      if(d&&d.axxcad==='token'){CADTOK=d.token||'';if(d.uname)MEUNAME=d.uname;window.CADTOK=CADTOK;if(!pollT){poll();pollT=setInterval(poll,4000);}else{poll();}if(CADTOK&&!SSET){try{SSET=new EventSource(API+'/api/cad/stream?token='+encodeURIComponent(CADTOK));SSET.onmessage=function(ev){try{var dd=JSON.parse(ev.data||'{}');if(dd.ts&&dd.ts!==SSETV){SSETV=dd.ts;poll();}}catch(e2){}}}catch(e2){}}}if(MEUNAME&&MELAST){try{map.getSource('me').setData({type:'Feature',geometry:{type:'Point',coordinates:[MELAST[1],MELAST[0]]},properties:{n:MEUNAME}});}catch(e){}}
       if(d&&d.axxcad==='resize'){try{map.resize();}catch(e2){}}
       if(d&&d.axxcad==='locate'){var lfn=function(p){try{map.easeTo({center:[p.coords.longitude,p.coords.latitude],zoom:Math.max(map.getZoom()||0,14),duration:900});}catch(e2){}};if(MELAST)lfn({coords:{latitude:MELAST[0],longitude:MELAST[1]}});else if(navigator.geolocation)navigator.geolocation.getCurrentPosition(lfn,function(){},{timeout:8000,enableHighAccuracy:true});}
       if(d&&d.axxmap==='refresh'){poll();}
