@@ -412,20 +412,32 @@ if(geoBtn){
   geoBtn2.disabled=false;geoBtn2.removeAttribute('disabled');
   geoBtn2.title='Center on my location';geoBtn2.setAttribute('aria-label','Center on my location');
   geoBtn.parentNode.replaceChild(geoBtn2,geoBtn);
+  var geoFollowOn=false,geoFollowWant=false,geoWatchId=null;
   geoBtn2.addEventListener('click',function(){
-    toast('Finding you\u2026');
+    if(geoFollowOn){geoFollowOn=false;geoBtn2.title='Center on my location';geoBtn2.setAttribute('aria-label','Center on my location');toast('Follow off');return;}
     try{
       if(!navigator.geolocation){toast("Location isn't available on this device");return;}
-      navigator.geolocation.getCurrentPosition(function(p){
+      toast('Finding you\u2026');
+      var goFollow=function(p){
         try{updLocMarker(p);}catch(e){}
         try{maybeAsk(p);}catch(e){}
         try{map.easeTo({center:[p.coords.longitude,p.coords.latitude],duration:700});}catch(e){}
-        toast('Centered on your location');
-      },function(err){
+        geoFollowOn=true;geoFollowWant=true;
+        try{geoBtn2.title='Following your location';geoBtn2.setAttribute('aria-label','Following your location');}catch(e){}
+        if(!geoWatchId){
+          geoWatchId=navigator.geolocation.watchPosition(function(q){
+            try{updLocMarker(q);}catch(e){}
+            if(geoFollowOn){try{map.easeTo({center:[q.coords.longitude,q.coords.latitude],duration:500});}catch(e){}}
+          },function(){},{enableHighAccuracy:true,timeout:15000,maximumAge:3000});
+        }
+        toast('Following you \u2014 drag the map to look around');
+      };
+      navigator.geolocation.getCurrentPosition(goFollow,function(err){
         toast(err&&err.code===1?'Location is off for this site \u2014 allow it in your browser settings':'Couldn\u2019t get your location, try again');
       },{timeout:10000,enableHighAccuracy:true});
     }catch(e){toast("Couldn't get your location");}
   });
+  map.on('dragstart',function(){if(geoFollowOn){geoFollowOn=false;geoBtn2.title='Center on my location';geoBtn2.setAttribute('aria-label','Center on my location');toast('Follow stopped \u2014 tap the target to follow again');}});
 }
 var LOC_SHAPES=[['dot','Dot'],['ring','Ring dot'],['arrow','Arrow'],['chevron','Chevron']];
 var LOC_COLORS=['#2b7cff','#b6ff2e','#ff5252','#ffa64d','#b366ff','#ff6ea8','#ffffff'];
