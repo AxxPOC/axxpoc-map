@@ -352,6 +352,7 @@ function widApply(){
 }
 widApply();
 var locMk=null,locPrev=null;
+var geoFollowOn=false,geoFollowWant=false,geoWatchId=null,fixBest=null;
 function locShapeEl(shape,color){
   var d=document.createElement('div');color=color||'#2b7cff';
   if(shape==='arrow'||shape==='chevron'){
@@ -388,7 +389,12 @@ function puckTo(lat,lng,ms){
 function updLocMarker(pos){
   try{
     var lat=pos.coords.latitude,lng=pos.coords.longitude;
+    var acc=(pos.coords.accuracy!=null&&!isNaN(pos.coords.accuracy))?pos.coords.accuracy:999;
+    var jump=locPrev?distM(locPrev.lat,locPrev.lng,lat,lng):1e9;
+    if(!nav.on&&fixBest&&jump>45&&acc>50&&acc>fixBest.acc*1.5)return;
+    fixBest={lat:lat,lng:lng,acc:acc,t:pos.timestamp};
     if(!locMk){locMk=new maplibregl.Marker({element:locShapeEl(store.loc.shape,store.loc.color)}).setLngLat([lng,lat]).addTo(map);pkFrom=[lat,lng];pkTo=[lat,lng];pkT0=0;pkT1=0;}
+    else if(jump>150){pkFrom=[lat,lng];pkTo=[lat,lng];pkT0=0;pkT1=0;locMk.setLngLat([lng,lat]);}
     else puckTo(lat,lng,nav.on?850:550);
     var hd=null;
     if(pos.coords.heading!=null&&!isNaN(pos.coords.heading))hd=pos.coords.heading;
@@ -397,7 +403,8 @@ function updLocMarker(pos){
       if(dt>0){var dLat=(lat-locPrev.lat)*Math.PI/180,dLon=(lng-locPrev.lng)*Math.PI/180*Math.cos(lat*Math.PI/180);
         var b=Math.atan2(dLon,dLat)*180/Math.PI;hd=(b+360)%360;}}
     locPrev={lat:lat,lng:lng,t:pos.timestamp};
-    if(hd!=null&&!isNaN(hd)){var r=locMk.getElement().querySelector('.locRot');if(r)r.style.transform='rotate('+hd+'deg)';cmpGpsAt=Date.now();updCompass(hd);}
+    var still=(pos.coords.speed!=null&&!isNaN(pos.coords.speed)&&pos.coords.speed<0.7&&!nav.on);
+    if(hd!=null&&!isNaN(hd)&&!still){var r=locMk.getElement().querySelector('.locRot');if(r)r.style.transform='rotate('+hd+'deg)';cmpGpsAt=Date.now();updCompass(hd);}
     else if(!nav.on&&!cmpOn())cmpHide();
   }catch(e){}
 }
@@ -421,7 +428,6 @@ if(geoBtn){
   geoBtn2.disabled=false;geoBtn2.removeAttribute('disabled');
   geoBtn2.title='Center on my location';geoBtn2.setAttribute('aria-label','Center on my location');
   geoBtn.parentNode.replaceChild(geoBtn2,geoBtn);
-  var geoFollowOn=false,geoFollowWant=false,geoWatchId=null;
   geoBtn2.addEventListener('click',function(){
     if(geoFollowOn){geoFollowOn=false;geoBtn2.title='Center on my location';geoBtn2.setAttribute('aria-label','Center on my location');toast('Follow off');return;}
     try{
@@ -1596,14 +1602,22 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
     }
     if(RESP){
       if(ensureMe()&&navigator.geolocation){
+        var meFrom=null,meTo=null,meT0=0,meT1=0,meRAF=0;
+        function meSet(la,ln){try{map.getSource('me').setData({type:'Feature',geometry:{type:'Point',coordinates:[ln,la]},properties:{n:MEUNAME||'YOU'}});}catch(e){}}
+        function meStep(){meRAF=0;try{if(meFrom&&meTo&&meT1>meT0){var f=Math.min(1,Math.max(0,(Date.now()-meT0)/(meT1-meT0)));meSet(meFrom[0]+(meTo[0]-meFrom[0])*f,meFrom[1]+(meTo[1]-meFrom[1])*f);if(f<1)meRAF=requestAnimationFrame(meStep);else{meFrom=meTo;meT0=0;meT1=0;}}}catch(e){}}
+        function meGlide(la,ln,ms){try{var cur=null;if(meFrom&&meTo&&meT1>Date.now()){var f2=Math.min(1,Math.max(0,(Date.now()-meT0)/(meT1-meT0)));cur=[meFrom[0]+(meTo[0]-meFrom[0])*f2,meFrom[1]+(meTo[1]-meFrom[1])*f2];}else if(meTo)cur=[meTo[0],meTo[1]];meFrom=cur?cur:[la,ln];meTo=[la,ln];meT0=Date.now();meT1=Date.now()+ms;if(!meRAF)meRAF=requestAnimationFrame(meStep);}catch(e){}}
         navigator.geolocation.watchPosition(function(p){
-          var la=+p.coords.latitude.toFixed(5),ln=+p.coords.longitude.toFixed(5);
+          var la=p.coords.latitude,ln=p.coords.longitude;
           MELAST=[la,ln];
-          try{map.getSource('me').setData({type:'Feature',geometry:{type:'Point',coordinates:[ln,la]},properties:{n:MEUNAME||'YOU'}});}catch(e){}
+          var big=(meFrom&&meTo&&(Math.abs(meFrom[0]-la)*111000+Math.abs(meFrom[1]-ln)*83000>150));
+          if(big){meFrom=[la,ln];meTo=[la,ln];meT0=0;meT1=0;meSet(la,ln);}else meGlide(la,ln,550);
+          try{updLocMarker(p);}catch(e){}
+          if(geoFollowOn&&!nav.on){try{centerLow(ln,la,500);}catch(e){}}
           var now=Date.now();
           if(now-LPOST>20000&&CADTOK){LPOST=now;try{dpApi('/api/cad/pos',{lat:la,lng:ln});}catch(e){}}
-        },function(){},{enableHighAccuracy:true,maximumAge:2000,timeout:10000});
-        navigator.geolocation.getCurrentPosition(function(p){centerLow(p.coords.longitude,p.coords.latitude,900,14);},function(){},{timeout:8000});
+        },function(){},{enableHighAccuracy:true,maximumAge:1000,timeout:10000});
+        navigator.geolocation.getCurrentPosition(function(p){geoFollowOn=true;try{updLocMarker(p);}catch(e1){}centerLow(p.coords.longitude,p.coords.latitude,900,14);},function(){},{timeout:8000});
+        if(!geoBtn){try{map.on('dragstart',function(){if(geoFollowOn){geoFollowOn=false;toast('Follow stopped');}});}catch(e){}}
       }
     }
     if('ResizeObserver' in window){try{new ResizeObserver(function(){try{map.resize();}catch(e2){}}).observe(document.getElementById('map'));}catch(e2){}}
