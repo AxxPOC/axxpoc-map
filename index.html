@@ -183,7 +183,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.36.14 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.36.15 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -527,6 +527,7 @@ navUI.innerHTML='<div id="nvtop"><div id="nvarr"></div><div style="flex:1;min-wi
 document.body.appendChild(navUI);
 var nvCSS=document.createElement('style');nvCSS.textContent='#navui{position:absolute;left:0;right:0;top:6px;z-index:30;padding:0 8px;pointer-events:none}#nvtop{pointer-events:auto;display:flex;align-items:center;gap:10px;background:#171b20;border:1px solid #2f5a75;border-radius:14px;padding:10px 12px}#nvarr{font-size:30px;color:#b6ff2e;font-weight:900;min-width:38px;text-align:center}#nvmain{font-weight:800;font-size:14.5px;color:#e8edf2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nvsub{font-size:11px;color:#8d97a0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nvdist{font-weight:800;color:#b6ff2e;font-size:13.5px;white-space:nowrap}#nvbar{pointer-events:auto;display:flex;align-items:center;gap:10px;margin-top:6px;background:#171b20;border:1px solid #262c31;border-radius:12px;padding:8px 12px;color:#e8edf2;font-size:12.5px}#nvend{background:#ff5252;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:800;margin-left:auto;cursor:pointer}';
 nvCSS.textContent+='html.navon #cmpw,html.navon #spdw{top:calc(var(--navh,150px) + 14px + env(safe-area-inset-top,0px))!important}';
+nvCSS.textContent+='#nvconfwrap{position:absolute;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;justify-content:center;pointer-events:none}#nvconf{pointer-events:auto;display:none;flex-direction:column;gap:10px;width:min(340px,86vw);background:#171b20;border:1px solid #2f3540;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.55);animation:nvup .25s ease-out}@keyframes nvup{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}#nvconf .nvcq{font-weight:700;font-size:14px;color:#e8edf2;display:flex;align-items:center;gap:10px}#nvconf .nvcq img{width:26px;height:26px;flex:0 0 auto}#nvconf .nvcq b{display:block}#nvconf .nvcsub{display:block;font-weight:400;font-size:12px;color:#8d97a0;margin-top:2px}#nvconf .nvcbtns{display:flex;gap:10px}#nvconf button{flex:1;border:0;border-radius:12px;padding:12px 0;font-weight:800;font-size:14px;cursor:pointer}#nvconf .nvcy{background:#b6ff2e;color:#101410}#nvconf .nvcn{background:#ff5252;color:#fff}';
 document.head.appendChild(nvCSS);
 document.getElementById('nvend').onclick=function(){endGuidedNav();speak('Navigation ended');};
 function lc1(t){return t?t.charAt(0).toLowerCase()+t.slice(1):t;}
@@ -591,6 +592,7 @@ function reroute(lat,lng){
 }
 function endGuidedNav(){
   nav.on=false;nav.steps=[];nav.geom=null;navUI.style.display='none';navWidgets(false);
+  try{navQ.length=0;if(nvcT){clearTimeout(nvcT);nvcT=null;}var b=document.getElementById('nvconf');if(b)b.style.display='none';}catch(e){}
   try{map.removeLayer('navroute');}catch(e){}
   try{map.removeSource('navroute');}catch(e){}
   try{document.getElementById('topbar').style.display='flex';}catch(e){}
@@ -620,6 +622,44 @@ function demoDrive(){
     },700);
   }catch(e){}
 }
+var navQ=[],nvcT=null;
+function nvcBox(){var w=document.getElementById('nvconfwrap');if(!w){w=document.createElement('div');w.id='nvconfwrap';var inner=document.createElement('div');inner.id='nvconf';w.appendChild(inner);document.body.appendChild(w);}return document.getElementById('nvconf');}
+function blipPhrase(t){var M={accident:'Accident reported ahead',road_object:'Object in road ahead',road_closed:'Road closed ahead',lane_closure:'Lane closure ahead',police:'Police reported ahead',disabled_vehicle:'Stranded vehicle ahead',construction:'Construction zone ahead',hazard:'Other hazard reported ahead'};return M[t]||((TYPES[t]&&TYPES[t].label?TYPES[t].label:'Hazard')+' reported ahead');}
+function blipConfirm(r,phrase){navQ.push({r:r,phrase:phrase});var box=nvcBox();if(box.style.display==='flex')return;blipNext();}
+function blipNext(){
+  var box=nvcBox();var it=navQ.shift();
+  if(!it){box.style.display='none';return;}
+  var T=TYPES[it.r.type]||TYPES.hazard;
+  box.innerHTML='<div class="nvcq">'+(T.img?'<img src="'+T.img+'" alt="">':'')+'<span><b>'+T.label+'</b><span class="nvcsub">still there?</span></span></div><div class="nvcbtns"><button class="nvcy">Yes</button><button class="nvcn">No</button></div>';
+  box.style.display='flex';
+  var done=false;
+  function close(keep){if(done)return;done=true;if(nvcT){clearTimeout(nvcT);nvcT=null;}box.style.display='none';if(!keep)blipRemove(it.r);setTimeout(blipNext,400);}
+  box.querySelector('.nvcy').onclick=function(){close(true);};
+  box.querySelector('.nvcn').onclick=function(){close(false);};
+  nvcT=setTimeout(function(){close(true);},20000);
+}
+function blipRemove(r){
+  try{
+    store.cleared[r.id]=Date.now();saveLs('axpoc_map_v1',store);
+    if(markersById[r.id]){try{markersById[r.id].remove();}catch(e1){}delete markersById[r.id];}
+    try{fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:(auth&&(auth.un||auth.name||auth.email))||'public',clr:1})}).catch(function(){});}catch(e2){}
+    toast('Hazard removed');
+  }catch(e){}
+}
+function announceBlips(lat,lng,heading){
+  if(!nav.on)return;
+  nav.blipsaid=nav.blipsaid||{};
+  var hd=(heading!=null&&!isNaN(heading))?heading:null,list=[];
+  function scan(src){(src||[]).forEach(function(r){
+    if(!r||store.cleared[r.id]||r.status==='cleared'||nav.blipsaid[r.id])return;
+    var d=distM(lat,lng,r.lat,r.lng);if(d>1609)return;
+    if(hd!=null){var b=brg(lat,lng,r.lat,r.lng);var rel=Math.abs(((b-hd+540)%360)-180);if(rel>100)return;}
+    list.push(r);
+  });}
+  scan(store.reports);scan(comm.blips);
+  list.sort(function(a,b){return distM(lat,lng,a.lat,a.lng)-distM(lat,lng,b.lat,b.lng);});
+  list.slice(0,3).forEach(function(r){nav.blipsaid[r.id]=1;var ph=blipPhrase(r.type);speak(ph);blipConfirm(r,ph);});
+}
 function brg(la1,lo1,la2,lo2){var y=Math.sin((lo2-lo1)*Math.PI/180)*Math.cos(la2*Math.PI/180),x=Math.cos(la1*Math.PI/180)*Math.sin(la2*Math.PI/180)-Math.sin(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.cos((lo2-lo1)*Math.PI/180);return (Math.atan2(y,x)*180/Math.PI+360)%360;}
 function navTick(lat,lng,heading,speed){
   if(!nav.on||!nav.geom||!nav.geom.coordinates.length)return;
@@ -632,6 +672,7 @@ function navTick(lat,lng,heading,speed){
   var nk=Math.min(bi+8,cs.length-1),nb=brg(lat,lng,cs[nk][1],cs[nk][0]);
   try{if(heading!=null&&!isNaN(heading))map.easeTo({center:[lng,lat],zoom:17,pitch:55,bearing:heading,padding:{top:60,bottom:300},duration:700,easing:function(t){return t;}});
     else map.easeTo({center:[lng,lat],zoom:17,pitch:55,bearing:nb,padding:{top:60,bottom:300},duration:700,easing:function(t){return t;}});}catch(e){}
+  announceBlips(lat,lng,heading);
   if(off>60){nav.offN++;if(nav.offN>=3&&!nav.rerouting){nav.rerouting=true;speak('Rerouting');reroute(lat,lng);}}
   else if(off<25)nav.offN=0;
   var dEnd=distM(lat,lng,nav.dest.lat,nav.dest.lon);
