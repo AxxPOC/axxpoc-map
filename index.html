@@ -183,7 +183,7 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
     <div id="sres"></div>
   </div>
 </div>
-<div id="chip"><b>PXTH</b> &mdash; preview v0.36.15 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
+<div id="chip"><b>PXTH</b> &mdash; preview v0.36.16 &middot; accounts &middot; compass &middot; live street &middot; own tiles &middot; routing &middot; reports</div>
 <div id="routechip"></div>
 <button id="fab" title="Report a hazard"><img src="pxth-hazard.png" alt="report a hazard"/></button>
 <div id="sheet">
@@ -313,8 +313,8 @@ function ago(ts){try{ts=+ts;if(!ts)return '';var d=Date.now()-ts;if(d<0)d=0;
   if(d<60000)return 'just now';var m=d/60000;if(m<60)return Math.floor(m)+' min ago';
   var h=m/60;if(h<24)return Math.floor(h)+' hr ago';var dd=h/24;if(dd<7)return Math.floor(dd)+'d ago';
   return new Date(ts).toLocaleDateString();}catch(e){return '';}}
-function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(d-b)*r,y=(c-a)*r,h=Math.sin(x/2);
-  var v=h*h+Math.cos(a*r)*Math.cos(c*r)*h*h;return 2*R*Math.asin(Math.sqrt(v));}
+function distM(a,b,c,d){var R=6371000,r=Math.PI/180,dy=(c-a)*r,dx=(d-b)*r;var h=Math.sin(dy/2),g=Math.sin(dx/2);
+  var v=h*h+Math.cos(a*r)*Math.cos(c*r)*g*g;return 2*R*Math.asin(Math.sqrt(Math.min(1,v)));}
 function loadLs(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
 function saveLs(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var store=loadLs('axpoc_map_v1',{reports:[],cleared:{}}), auth=loadLs('axpoc_map_auth',null), comm={blips:[]};
