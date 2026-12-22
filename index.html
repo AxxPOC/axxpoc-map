@@ -58,6 +58,9 @@ body.noctl .maplibregl-ctrl-bottom-right{display:none!important}
 .tb.on{background:#2b2a20;color:#f5a623}
 #note{width:100%;box-sizing:border-box;margin-top:10px;background:#23282e;border:1px solid #333a41;border-radius:10px;
   padding:10px;color:#e8edf2;font-size:13px;font-family:inherit;outline:none}
+#asstbox .afRow{display:flex;gap:8px;margin-top:8px}
+#asstbox .afRow select,#asstbox .afRow input{flex:1;min-width:0;background:#23282e;border:1px solid #333a41;border-radius:10px;padding:9px;color:#e8edf2;font-size:13px;font-family:inherit;outline:none}
+#asstbox .afNote{margin-top:9px;font-size:11.5px;color:#98a3ab;line-height:1.5}
 #srow{display:flex;gap:8px;margin-top:10px}
 #srow button{flex:1;border-radius:10px;padding:11px;font-weight:700;font-size:13px;border:1px solid #333a41;
   background:#23282e;color:#dfe5ea;cursor:pointer;font-family:inherit}
@@ -190,6 +193,15 @@ html.embcad :is(#topbar,#cmpw,#spdw,#chip,#routechip,#fab,#scrim,#drawer,#strb),
   <h3>Report at the map center</h3>
   <div id="tgrid"></div>
   <input id="note" type="text" placeholder="Note (optional)"/>
+  <div id="asstbox" style="display:none">
+    <div class="afRow"><select id="afWho"><option value="self">I need help</option><option value="other">Someone else needs help</option></select></div>
+    <div class="afRow"><select id="afSvc"><option value="tow">Tow &mdash; $150 base</option><option value="tire">Tire change &mdash; $75 base (spare needed)</option><option value="jump">Battery jump &mdash; $75 base</option><option value="fuel">Fuel delivery &mdash; $75 base</option><option value="lockout">Lockout &mdash; $75 base</option><option value="other">Something else &mdash; quoted by dispatch</option></select></div>
+    <div class="afRow" id="afFuelRow" style="display:none"><select id="afFuel"><option value="Regular 85">Regular 85 &mdash; $16/gal</option><option value="Midgrade 87">Midgrade 87 &mdash; $17/gal</option><option value="Premium 91">Premium 91 &mdash; $18/gal</option><option value="Diesel">Diesel &mdash; $20/gal</option><option value="E85">E85 &mdash; $17/gal</option></select><input id="afGal" type="number" min="1" max="60" placeholder="Gallons"/></div>
+    <div class="afRow"><input id="afMk" placeholder="Vehicle make &amp; model"/><input id="afCl" placeholder="Color"/></div>
+    <div class="afRow"><input id="afPl" placeholder="Plate (optional)"/><input id="afAddr" placeholder="Cross streets (optional)"/></div>
+    <div class="afRow"><input id="afCn" placeholder="Your name"/><input id="afTel" type="tel" placeholder="Phone (required)"/></div>
+    <div class="afNote">Base rates: tow $150 &middot; tire / jump / fuel / lockout $75 &middot; first 10 unloaded miles free, then from $4/mi &middot; fuel $16&ndash;$20/gal &middot; special fees may apply (gate access $50, vehicle won't roll $60, hazardous location $50). Exact quote at dispatch. Life-threatening emergency? Call 911.</div>
+  </div>
   <div id="srow"><button id="cancelb">Cancel</button><button id="place">Place report</button></div>
 </div>
 <div id="scrim"></div>
@@ -937,20 +949,42 @@ Object.keys(TYPES).forEach(function(t){
   if(t==='road_closed'&&!EMBCAD)return;
   var b=document.createElement('button');b.className='tb';b.dataset.t=t;
   b.innerHTML=TYPES[t].img?'<span class="sw" style="background:url('+TYPES[t].img+') center/contain no-repeat;width:88px;height:105px"></span>'+TYPES[t].label:'<span class="sw" style="background:'+TYPES[t].color+'"></span>'+TYPES[t].label;
-  b.onclick=function(){picked=t;Array.prototype.forEach.call(tg.children,function(c){c.classList.toggle('on',c.dataset.t===t);});};
+  b.onclick=function(){picked=t;Array.prototype.forEach.call(tg.children,function(c){c.classList.toggle('on',c.dataset.t===t);});
+    var ab=document.getElementById('asstbox'),nt=document.getElementById('note');
+    if(ab)ab.style.display=(t==='disabled_vehicle')?'block':'none';
+    if(nt)nt.style.display=(t==='disabled_vehicle')?'none':'block';};
   tg.appendChild(b);
 });
+var afS=document.getElementById('afSvc');
+if(afS)afS.onchange=function(){var fr=document.getElementById('afFuelRow');if(fr)fr.style.display=(afS.value==='fuel')?'flex':'none';};
 fab.onclick=function(){sheet.style.display='block';};
-document.getElementById('cancelb').onclick=function(){sheet.style.display='none';window.reportPin=null;try{if(window.reportPinMk){window.reportPinMk.remove();window.reportPinMk=null;}}catch(e){}var _sh=document.querySelector('#sheet h3');if(_sh)_sh.textContent='Report at the map center';};
+document.getElementById('cancelb').onclick=function(){sheet.style.display='none';window.reportPin=null;try{if(window.reportPinMk){window.reportPinMk.remove();window.reportPinMk=null;}}catch(e){}var _sh=document.querySelector('#sheet h3');if(_sh)_sh.textContent='Report at the map center';
+  var nt2=document.getElementById('note');if(nt2)nt2.style.display='block';
+  var abx2=document.getElementById('asstbox');if(abx2)abx2.style.display='none';};
 document.getElementById('place').onclick=function(){
   if(!picked){toast('Pick a type first');return;}
   var c=window.reportPin||map.getCenter();
+  var asstBody=null;
+  if(picked==='disabled_vehicle'){
+    var atel=document.getElementById('afTel').value.replace(/[^0-9+]/g,'');
+    if(atel.length<7){toast('Add a phone number so dispatch can reach you');return;}
+    asstBody={who:document.getElementById('afWho').value||'self',svc:document.getElementById('afSvc').value||'other',
+      mk:document.getElementById('afMk').value.trim().slice(0,60),cl:document.getElementById('afCl').value.trim().slice(0,30),
+      pl:document.getElementById('afPl').value.trim().slice(0,12),fuel:document.getElementById('afFuel').value||'',
+      gal:+document.getElementById('afGal').value||0,cn:document.getElementById('afCn').value.trim().slice(0,40),
+      tel:atel.slice(0,24),addr:document.getElementById('afAddr').value.trim().slice(0,120),note:document.getElementById('note').value.trim().slice(0,300)};
+  }
   var r={id:'l'+Date.now()+Math.floor(Math.random()*999),type:picked,lat:+c.lat.toFixed(5),lng:+c.lng.toFixed(5),
     note:document.getElementById('note').value.trim().slice(0,140),ts:Date.now(),status:'active',by:window.reportPin?'Axx Dispatch':displayName()};
   store.reports.push(r);if(store.reports.length>120)store.reports=store.reports.slice(-120);
   saveLs('axpoc_map_v1',store);
-  try{fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:r.by,token:window.CADTOK})}).then(function(j){return j.json();}).then(function(j){if(j&&j.ok){store.reports=store.reports.map(function(x){if(x.id===r.id)x.feed=true;return x;});saveLs('axpoc_map_v1',store);}}).catch(function(){});}catch(e){}
+  try{fetch(API+'/api/map/blips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,type:r.type,lat:r.lat,lng:r.lng,note:r.note,ts:r.ts,by:r.by,token:window.CADTOK,asst:asstBody?{who:asstBody.who,svc:asstBody.svc,mk:asstBody.mk,cl:asstBody.cl,pl:asstBody.pl,fuel:asstBody.fuel,gal:asstBody.gal,cn:asstBody.cn,tel:asstBody.tel,addr:asstBody.addr,note:asstBody.note}:null})}).then(function(j){return j.json();}).then(function(j){if(j&&j.ok){store.reports=store.reports.map(function(x){if(x.id===r.id)x.feed=true;return x;});saveLs('axpoc_map_v1',store);if(asstBody&&!j.call)toast('Report filed \u2014 call dispatch at (719) 425-5297 to confirm');}}).catch(function(){});}catch(e){}
   sheet.style.display='none';document.getElementById('note').value='';picked=null;
+  ['afGal','afMk','afCl','afPl','afAddr','afCn','afTel'].forEach(function(i2){var e2=document.getElementById(i2);if(e2)e2.value='';});
+  var aw2=document.getElementById('afWho'),as2=document.getElementById('afSvc');
+  if(aw2)aw2.value='self';if(as2)as2.value='tow';
+  var abx=document.getElementById('asstbox');if(abx)abx.style.display='none';
+  var afr=document.getElementById('afFuelRow');if(afr)afr.style.display='none';
   Array.prototype.forEach.call(tg.children,function(c){c.classList.remove('on');});
   if(window.reportPin){window.reportPin=null;try{if(window.reportPinMk){window.reportPinMk.remove();window.reportPinMk=null;}}catch(e){}}
   var _sh=document.querySelector('#sheet h3');if(_sh)_sh.textContent='Report at the map center';
