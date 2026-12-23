@@ -1667,7 +1667,7 @@ mcv.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(t)lpEnd
       try{var h3=document.querySelector('#sheet h3');if(h3)h3.textContent='Report at pin';}catch(e){}
       document.getElementById('sheet').style.display='block';
     }
-    function clearDroute(){try{map.removeLayer('droute');}catch(e){}try{map.removeSource('droute');}catch(e){}try{document.getElementById('dchip').style.display='none';}catch(e){}}
+    function clearDroute(){try{if(map.getLayer('droute'))map.removeLayer('droute');}catch(e){}try{if(map.getSource('droute'))map.removeSource('droute');}catch(e){}try{document.getElementById('dchip').style.display='none';}catch(e){}}
     function dispRoute(lat,lng){
       var go2=function(slat,slng){
         fetch('https://router.project-osrm.org/route/v1/driving/'+slng+','+slat+';'+lng+','+lat+'?overview=full&geometries=geojson&steps=true')
